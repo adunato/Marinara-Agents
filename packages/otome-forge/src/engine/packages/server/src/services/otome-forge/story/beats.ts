@@ -668,9 +668,32 @@ function lineCount(reply: BeatReply): number {
   );
 }
 
+/**
+ * Fork (CR078): a model may carry on writing the scene inside `choices` after its last choice, as plain lines
+ * ({speaker, text}, no options). Each counted as a choice point, so a scene with one choice was refused as "6 choice
+ * points". Those trailing lines are the end of the mainline, so they move to the end of `segments`. A line between two
+ * choices has no clear place and stays where it is, to be refused as before.
+ */
+export function withTrailingLines(reply: BeatReply): BeatReply {
+  if (!Array.isArray(reply.choices)) return reply;
+  const isLine = (entry: unknown) =>
+    !!entry &&
+    typeof entry === "object" &&
+    !("options" in entry) &&
+    typeof (entry as { text?: unknown }).text === "string";
+  let end = reply.choices.length;
+  while (end > 0 && isLine(reply.choices[end - 1])) end -= 1;
+  if (end === reply.choices.length) return reply;
+  return {
+    ...reply,
+    segments: [...reply.segments, ...reply.choices.slice(end)],
+    choices: reply.choices.slice(0, end),
+  };
+}
+
 /** The reply as a beat body with its choices, or the reason it is refused (the repair turn names it). */
 export function normalizeBeatReply(written: BeatReply, context: BeatContext): NormalizedBeat | string {
-  const reply = unmasked(written, context);
+  const reply = unmasked(withTrailingLines(written), context);
   const places = declaredPlaces(reply.places, context.places);
   if (typeof places === "string") return places;
   // One thought per love interest on the path with the most of them: the mainline, then in each choice (every one
@@ -710,7 +733,7 @@ export function normalizeBeatReply(written: BeatReply, context: BeatContext): No
   if (!beat) {
     // 0.34.6 (review of #2339): the kit counts the lines kept, so after a dropped repeat or masked thought
     // its numbers are not the model's own; the note says so. His side's prompt has no PLAYER CHOICES rules to point to.
-    const removed = lineCount(written) - lineCount(reply);
+    const removed = lineCount(withTrailingLines(written)) - lineCount(reply);
     return [
       refused || "the segments or choices did not follow the format",
       context.pov ? "" : " (see the PLAYER CHOICES rules)",

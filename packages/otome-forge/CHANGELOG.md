@@ -1,5 +1,9 @@
 # Otome Hearth release notes
 
+## 0.49.5 — 2026-12-17
+
+- A scene no longer fails with "The model's reply wasn't in the expected format" when the model keeps writing the scene after its last choice but puts those lines in the list of choices. Each stray line used to count as a choice, so a scene with one real choice was refused for having six. Those lines are now read as the end of the scene.
+
 ## 0.49.4 — 2026-12-17
 
 - A scene that ends on a choice no longer fails with "The model's reply wasn't in the expected format" when the model places that choice one line past the end of the scene. Models often write the number of lines where the rules ask for the last line's number, and trying again repeated the same slip. The choice now goes after the last line.

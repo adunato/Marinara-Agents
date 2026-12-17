@@ -96,6 +96,7 @@ import {
 import { normalizeWorld } from "../packages/otome-forge/src/engine/packages/server/src/services/otome-forge/schemas/world.ts";
 import {
   normalizeBeatReply,
+  withTrailingLines,
   repeatsLine,
   riddleKey,
   segmentLists,
@@ -616,6 +617,51 @@ test("a refusal is a 422 that writes nothing; a LI's thought before stage 2 is d
     [...beatReply().segments.map((segment: { text: string }) => segment.text), "The lamp steadies."],
     "that reply is kept, with only his thought line gone",
   );
+});
+
+test("fork CR078: scene lines written into choices after the last choice end the mainline", () => {
+  // DeepSeek V4.1 Flash wrote a staffroom scene with one choice, then carried on the scene inside "choices" as five
+  // plain lines; each counted as a choice point and the scene failed as "6 choice points".
+  const units = [{ id: KAI, name: "Kai Arden" }];
+  const context = {
+    node: { i: 0, kind: "beat", guide: "Rain.", cast: [KAI] } as ChapterNode,
+    units,
+    state: normalizeState({ lis: { [KAI]: {} } }),
+    last: false,
+  };
+  const option = (text: string) => ({
+    text,
+    selection: { kind: "action", text: `You ${text.toLowerCase()}.` },
+    segments: [{ speaker: "", text: "Rain." }],
+  });
+  const choice = { kind: "small", at: 1, options: [option("Wave"), option("Wait")] };
+  const written = {
+    segments: [
+      { speaker: "", text: "Rain on the glass." },
+      { speaker: "Kai", text: "You're late." },
+    ],
+    choices: [
+      choice,
+      { speaker: "", text: "The bell goes." },
+      { speaker: "Kai", text: "Tonight, then. Hall, from six." },
+    ],
+  };
+  const beat = normalizeBeatReply(written, context);
+  assert.ok(typeof beat === "object", String(beat));
+  assert.deepEqual(
+    beat.segments.map((segment) => segment.text),
+    ["Rain on the glass.", "You're late.", "The bell goes.", "Tonight, then. Hall, from six."],
+  );
+  assert.equal(beat.choices.length, 1);
+  assert.equal(beat.choices[0]!.at, 1);
+
+  // A line between two choices has no clear place: it is left there, and the reply is refused as before.
+  const between = { ...written, choices: [choice, { speaker: "", text: "The bell goes." }, { ...choice, at: 0 }] };
+  assert.deepEqual(withTrailingLines(between), between);
+  assert.equal(typeof normalizeBeatReply(between, context), "string");
+  // A reply with only real choices is untouched.
+  const plain = { ...written, choices: [choice] };
+  assert.equal(withTrailingLines(plain), plain);
 });
 
 test("a refused scene tells the repair turn which choice rule it broke (0.34.5)", () => {
