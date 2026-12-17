@@ -1,5 +1,9 @@
 # Otome Hearth release notes
 
+## 0.49.4 — 2026-12-17
+
+- A scene that ends on a choice no longer fails with "The model's reply wasn't in the expected format" when the model places that choice one line past the end of the scene. Models often write the number of lines where the rules ask for the last line's number, and trying again repeated the same slip. The choice now goes after the last line.
+
 ## 0.49.3 — 2026-11-28
 
 - Characters sound less alike and less scripted. The story prompt's rule on how people speak is replaced with a fuller one: voices differ in cadence, vocabulary and formality, people interrupt, hesitate, dodge and chat about nothing, and being clever shows in what someone notices, not in how exactly they talk. The change reaches your story from the next scene.

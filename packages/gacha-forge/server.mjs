@@ -7373,19 +7373,20 @@ function forgeNormalizeChoiceBeat(
     const n = index + 1;
     if (!choice || !["small", "big"].includes(choice.kind))
       return fail(`choice ${n} has kind ${JSON.stringify(choice?.kind)}; use "small" or "big"`);
-    if (typeof choice.at !== "number")
+    // The segments carry no numbers, so a model counts them to write "at" and often writes the segment count for "after
+    // the last one", most often for a big choice. One past the end can only mean the last segment.
+    const at = choice.at === last + 1 ? last : choice.at;
+    if (typeof at !== "number")
       return fail(
         `choice ${n}'s "at" is ${JSON.stringify(choice.at)}; it must be a whole JSON number, with no quotes, from 0 to ${last}`,
       );
-    if (!Number.isInteger(choice.at) || choice.at < 0 || choice.at > last)
+    if (!Number.isInteger(at) || at < 0 || at > last)
       return fail(
         `choice ${n}'s "at" is ${JSON.stringify(choice.at)}; it must be the zero-based index of a mainline segment, 0 to ${last}`,
       );
-    if (positions.has(choice.at))
-      return fail(
-        `choices ${positions.get(choice.at)} and ${n} are both at ${choice.at}; never put two at the same index`,
-      );
-    positions.set(choice.at, n);
+    if (positions.has(at))
+      return fail(`choices ${positions.get(at)} and ${n} are both at ${at}; never put two at the same index`);
+    positions.set(at, n);
     if (!Array.isArray(choice.options) || choice.options.length < 2 || choice.options.length > 4)
       return fail(
         `choice ${n} has ${Array.isArray(choice.options) ? choice.options.length : "no"} options; give it 2, 3 or 4`,
@@ -7396,7 +7397,7 @@ function forgeNormalizeChoiceBeat(
         return fail(
           `choice ${n} is big, but this is not the last story beat: make it small, with 1 to 8 branch segments in every option`,
         );
-      if (choice.at !== last)
+      if (at !== last)
         return fail(`the big choice is at ${choice.at}; it must be at the very last mainline segment, ${last}`);
       big = true;
     }
@@ -7440,7 +7441,7 @@ function forgeNormalizeChoiceBeat(
         choice.kind === "small"
           ? normalizeBeat(
               { segments: option.segments, places: raw.places },
-              { ...options, start: beat.segments[choice.at].place || options.start, cgOpen: false },
+              { ...options, start: beat.segments[at].place || options.start, cgOpen: false },
             )
           : { segments: [], places: [] };
       if (!branch || branch.segments.length !== option.segments.length)
@@ -7453,7 +7454,7 @@ function forgeNormalizeChoiceBeat(
         segments: forgeSpeakerGenders(raw, branch.segments),
       });
     }
-    choices.push({ id: `choice-${index + 1}`, kind: choice.kind, at: choice.at, options: normalizedOptions });
+    choices.push({ id: `choice-${index + 1}`, kind: choice.kind, at, options: normalizedOptions });
   }
   if (places.size > 4)
     return fail(

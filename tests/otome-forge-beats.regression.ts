@@ -641,16 +641,18 @@ test("a refused scene tells the repair turn which choice rule it broke (0.34.5)"
     choices: [{ kind: "small", at, options: [option("Wave"), option("Wait")] }],
   });
   assert.ok(typeof normalizeBeatReply(reply(1), context) === "object");
-  const refused = normalizeBeatReply(reply(2), context);
+  // CR077: one past the end is read as the last line, so the first refused position is two past it.
+  assert.ok(typeof normalizeBeatReply(reply(2), context) === "object");
+  const refused = normalizeBeatReply(reply(3), context);
   assert.equal(typeof refused, "string");
   assert.match(
     String(refused),
-    /^choice 1's "at" is 2; it must be the zero-based index of a mainline segment, 0 to 1/u,
+    /^choice 1's "at" is 3; it must be the zero-based index of a mainline segment, 0 to 1/u,
   );
   assert.match(String(refused), /\(see the PLAYER CHOICES rules\)$/u);
   // 0.34.6: a repeated line is dropped before the check, so the note says its numbers count the lines without it.
   const repeated = {
-    ...reply(3),
+    ...reply(4),
     segments: [
       { speaker: "", text: "Rain on the glass." },
       { speaker: "", text: "Rain on the glass." },
@@ -660,7 +662,7 @@ test("a refused scene tells the repair turn which choice rule it broke (0.34.5)"
   const shifted = String(normalizeBeatReply(repeated, context));
   assert.match(
     shifted,
-    /^choice 1's "at" is 2; .* 0 to 1 \(see the PLAYER CHOICES rules\)\. Before this check, 1 line/u,
+    /^choice 1's "at" is 3; .* 0 to 1 \(see the PLAYER CHOICES rules\)\. Before this check, 1 line/u,
   );
   assert.match(
     shifted,
@@ -673,7 +675,7 @@ test("a refused scene tells the repair turn which choice rule it broke (0.34.5)"
   const near = String(
     normalizeBeatReply(
       {
-        ...reply(3),
+        ...reply(4),
         segments: [
           { speaker: "", text: "She turned to the window and said nothing at all." },
           { speaker: "", text: "She turned to the window and said nothing at all again." },

@@ -849,7 +849,7 @@
         },
         "id": "gacha-forge",
         "name": "Gacha Forge",
-        "version": "1.27.7",
+        "version": "1.27.8",
         "description": "A complete gacha game mode. Describe a world and Gacha Forge builds the rest: banners to pull on, a cast the model writes and paints for you, story chapters told by a visual-novel narrator, and the battles, gear and events that grow around them. Install it, restart Marinara Engine when prompted, then open Home → Gacha Forge.",
         "engine": {
           "min": "2.5.1",
@@ -1613,8 +1613,8 @@
           },
           {
             "path": "server.mjs",
-            "sha256": "4af4e04f5cee8d1466cd8896a37611b9445e2682eff363e2254c15b158f6d7f0",
-            "bytes": 1040637
+            "sha256": "6be9adad52edab5e9b686b0074b2b2ad5429c1fe95b707e3fea343b3f10ec19c",
+            "bytes": 1040818
           },
           {
             "path": "skill-aoe_damage-dark.webp",
@@ -2466,9 +2466,9 @@
       "category": "misc",
       "iconUrl": "https://raw.githubusercontent.com/Pasta-Devs/Marinara-Agents/main/artwork/agent-covers/gacha-forge.png",
       "artifact": {
-        "url": "https://raw.githubusercontent.com/Pasta-Devs/Marinara-Agents/main/artifacts/gacha-forge-1.27.7.zip",
-        "sha256": "082507153e894529721e663813fe4dc885495fae79f64e530134159d70b30b2f",
-        "bytes": 9195179
+        "url": "https://raw.githubusercontent.com/Pasta-Devs/Marinara-Agents/main/artifacts/gacha-forge-1.27.8.zip",
+        "sha256": "a7a33c028f687083fe67038fb6872b895a0fc36d6a22a8276178aee4c2598c2d",
+        "bytes": 9195360
       },
       "documentationUrl": "https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/gacha-forge/README.md"
     },
@@ -3310,7 +3310,7 @@
         },
         "id": "otome-forge",
         "name": "Otome Hearth",
-        "version": "0.49.3",
+        "version": "0.49.4",
         "description": "An otome game in its own Home tab, made from your own characters: love interests who remember what you chose, their messages to you, dates and mini-games, and wishes for outfits and memories paid for only with Starlight you earn. Install it, restart Marinara Engine when prompted, then open Home → Otome Hearth.",
         "engine": {
           "min": "2.5.1",
@@ -3368,8 +3368,8 @@
           },
           {
             "path": "server.mjs",
-            "sha256": "bcfd453909439f169691ff65a9d2c882dd043a7ab2472629a95abc3d0486ea28",
-            "bytes": 850299
+            "sha256": "201b3bcdece946fd02cfb2afedca294b113000f7e7f07d94a7211887c0280f7f",
+            "bytes": 850290
           },
           {
             "path": "client.js",
@@ -3503,9 +3503,9 @@
       "category": "misc",
       "iconUrl": "https://raw.githubusercontent.com/Pasta-Devs/Marinara-Agents/main/artwork/agent-covers/otome-forge.png",
       "artifact": {
-        "url": "https://raw.githubusercontent.com/Pasta-Devs/Marinara-Agents/main/artifacts/otome-forge-0.49.3.zip",
-        "sha256": "fb8be4f6123fcb5f1890c7c8a9f48b2bf5ec47589212b2116c2356b64df3fb52",
-        "bytes": 3462367
+        "url": "https://raw.githubusercontent.com/Pasta-Devs/Marinara-Agents/main/artifacts/otome-forge-0.49.4.zip",
+        "sha256": "49b9be327032f1ca45150fa57bbd5ede7d87086b2a08e1a88c4c442303d2797a",
+        "bytes": 3462358
       },
       "documentationUrl": "https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/otome-forge/README.md"
     },

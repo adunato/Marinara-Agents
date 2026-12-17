@@ -218,6 +218,12 @@
     "gacha-forge": {
       "versions": [
         {
+          "version": "1.27.8",
+          "date": "2026-12-17",
+          "notes": "- A story beat that ends on a choice placed one line past its last line is accepted, with the choice after the last line, instead of failing. The fix is in the choice check Gacha Forge shares with Otome Hearth.",
+          "highlight": false
+        },
+        {
           "version": "1.27.7",
           "date": "2026-11-17",
           "notes": "- Pictures paint, and the Engine's connections, characters and lorebooks load, when Marinara was installed with its Android app. The Engine there refused Gacha Forge's own requests with \"401: Android local authentication required\". They now carry the app's local secret, as the `mari` command's do, and only to the Engine on the same device.",
@@ -329,12 +335,6 @@
           "version": "1.24.7",
           "date": "2026-10-27",
           "notes": "- New **Expression portraits** setting in World → Sources → Images, off by default. Story portraits then show anger, fear, sadness or joy line by line, marked in the same request that writes the scene. Four faces per look are painted in the background, only for characters who speak. A failed set is not retried on its own: turn the setting off and on to try once more.\n- Your persona keeps its own voice even when another character shares part of its name, and turning Voice other characters off and on again no longer asks to pay again for combat lines that were never made.",
-          "highlight": false
-        },
-        {
-          "version": "1.24.6",
-          "date": "2026-10-27",
-          "notes": "- New **Voice other characters** toggle next to Read character dialogue. NPCs and units without an assigned voice speak with a voice from the Engine's Random NPC Voices lists (Connections → Text to Speech), matched to male or female when known. With both lists empty, any voice of the current connection is used. Each name keeps the same voice. Assigned voices still win, and your persona uses only its own.\n- Combat voice lines now play in Classic and Formation fights, start preparing when the battle screen opens, and include your persona's assigned voice. A short notice says when nobody in the team can be voiced.",
           "highlight": false
         }
       ]
@@ -716,6 +716,12 @@
     "otome-forge": {
       "versions": [
         {
+          "version": "0.49.4",
+          "date": "2026-12-17",
+          "notes": "- A scene that ends on a choice no longer fails with \"The model's reply wasn't in the expected format\" when the model places that choice one line past the end of the scene. Models often write the number of lines where the rules ask for the last line's number, and trying again repeated the same slip. The choice now goes after the last line.",
+          "highlight": false
+        },
+        {
           "version": "0.49.3",
           "date": "2026-11-28",
           "notes": "- Characters sound less alike and less scripted. The story prompt's rule on how people speak is replaced with a fuller one: voices differ in cadence, vocabulary and formality, people interrupt, hesitate, dodge and chat about nothing, and being clever shows in what someone notices, not in how exactly they talk. The change reaches your story from the next scene.\n- A new love interest's or friend's bible no longer gets a way of building sentences, such as numbering their points, as a verbal habit, and its sample lines read as said on the spot. A story made earlier keeps its bibles: if someone in it keeps counting things off, edit their voice in **Your cast**.",
@@ -828,12 +834,6 @@
           "date": "2026-11-23",
           "notes": "- Love interests can bring back older moments you shared with them outside the story. Conversations you closed in Messages (the group chat's too), Snapshots, Tarot night readings and your Read Them, Claw Machine and Kitty Cards games are now indexed by meaning, as chapter summaries are, with the story's **Memory recall embeddings** (Built-in by default, with no model calls). Before, a prompt carried only the newest of them. When a story has more than fit, the few older ones closest to the scene or message now go in first. In Messages they go in beside the newest, after the part of the prompt that is cached, so a conversation's replies still read it from the cache.\n- They reach only the prompts they reached before: a love interest's own only theirs and scenes they're in, the group chat's only those of who was in it.\n- With a connection chosen for **Memory recall embeddings**, those memories are sent to it too, and so is what a prompt is about when it looks for them.",
           "highlight": true
-        },
-        {
-          "version": "0.39.1",
-          "date": "2026-11-23",
-          "notes": "- The bottom bar's **Dates** is now **Games**, and so is its page, with \"Just the two of you.\" still under the title. Read Them, Read Me and Tarot night name it above their title too. **Dates** now means only the dates you win on Wish's Dates banner and plan from Album → Dates.",
-          "highlight": false
         }
       ]
     },

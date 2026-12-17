@@ -1168,6 +1168,23 @@ try {
       assert.equal(host.data(beatId(1, 0)), undefined);
     }
   });
+  await test("a choice placed one past the last line is read as the last line", async () => {
+    // Models write the segment count for "after the last line" (Otome Hearth: "at": 23 with lines 0 to 22).
+    const segments = [narrator("Question"), narrator("Which village?")];
+    for (const choice of [bigChoice("choice-1", segments.length), smallChoice("choice-1", segments.length)]) {
+      const host = await harness({ chapters: [plan(1, 1)] });
+      host.responses.push({ places: [], segments, choices: [choice] });
+      const response = await host.post("/beat", { runId, chapter: 1, storyIndex: 0 });
+      assert.equal(response.ok, true, `${choice.kind} choice at the segment count is accepted`);
+      assert.equal(host.data(beatId(1, 0)).choices[0].at, segments.length - 1);
+    }
+    for (const at of [segments.length + 1, 99]) {
+      const host = await harness({ chapters: [plan(1, 1)] });
+      host.responses.push({ places: [], segments, choices: [smallChoice("choice-1", at)] });
+      expectError(await host.post("/beat", { runId, chapter: 1, storyIndex: 0 }), "invalid-shape");
+      assert.equal(host.data(beatId(1, 0)), undefined);
+    }
+  });
   await test("legacy storyNodes plans cannot end on a big choice before their trailing combat", async () => {
     const legacyPlan = {
       chapter: 1,

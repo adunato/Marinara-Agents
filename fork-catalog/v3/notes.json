@@ -1,0 +1,1319 @@
+{
+  "schemaVersion": 1,
+  "packages": {
+    "2d-avatars": {
+      "versions": [
+        {
+          "version": "0.1.2",
+          "date": "2026-10-15",
+          "notes": "- Blink and talk pictures now ask only for the eye or mouth change, so the model keeps the same bust.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.1",
+          "date": "2026-10-14",
+          "notes": "- Now in Download Agents for Engine staging testers.\n- Checked against the Engine's live faces and lip sync, and its tools for making blink and talking pictures or a mesh avatar from one of your sprites.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-10-13",
+          "notes": "- First release: animated 2D avatars for characters and personas in Roleplay and Game.\n- Works with PNGTuber-style sprites (your own expression sprites, with blink and talk pictures) and mesh avatar files.\n- Ships the prompts for making blink and talk pictures and a mesh avatar from one of your sprites.",
+          "highlight": false
+        }
+      ]
+    },
+    "3d-avatars": {
+      "versions": [
+        {
+          "version": "0.1.2",
+          "date": "2026-11-01",
+          "notes": "- The description now says which model files work: VRM everywhere, and MMD PMX plus rigged GLB and FBX on Marinara Engine versions after 2.5.1.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.1",
+          "date": "2026-10-14",
+          "notes": "- Now in Download Agents for Engine staging testers.\n- Checked against the Engine's live faces and lip sync.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-10-13",
+          "notes": "- First release: animated 3D avatars for characters and personas in Roleplay and Game.\n- Works with VRM models (versions 0.x and 1.0), with an optional idle animation.",
+          "highlight": false
+        }
+      ]
+    },
+    "beholder": {
+      "versions": [
+        {
+          "version": "1.3.14",
+          "date": "2026-10-19",
+          "notes": "- Clicking elsewhere in the chat no longer closes Beholder when you opened it from its shortcut. It stays open until you close it or leave the chat.",
+          "highlight": false
+        },
+        {
+          "version": "1.3.13",
+          "date": "2026-10-19",
+          "notes": "- Closing the first-open note, or picking from the build menu, no longer closes Beholder when you opened it from its shortcut.",
+          "highlight": false
+        },
+        {
+          "version": "1.3.12",
+          "date": "2026-10-01",
+          "notes": "- The description now says what it does in plain words.",
+          "highlight": false
+        },
+        {
+          "version": "1.3.11",
+          "date": "2026-09-13",
+          "notes": "- Paper-doll slots can be reached by keyboard and opened with Enter or Space. Their focus outline stays visible, and closing the editor returns focus to its slot.",
+          "highlight": false
+        }
+      ]
+    },
+    "blackjack": {
+      "versions": [
+        {
+          "version": "1.0.2",
+          "date": "2026-11-19",
+          "notes": "- Changed: \"End game\" asks in Marinara's own dialog in place of the browser's.",
+          "highlight": false
+        },
+        {
+          "version": "1.0.1",
+          "date": "2026-11-15",
+          "notes": "- Fixed: the setup screen lists characters by name again on Marinara Engine versions that load the character list one page at a time. (#2318)",
+          "highlight": false
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-10-22",
+          "notes": "- New Conversation game: play Blackjack against the house with up to six characters, from /blackjack or the games picker.\n- Pick a character to deal and call each round in their own voice, or let the house deal silently.\n- Hit, stand, double down, and split a pair once. Blackjack pays 3 to 2, and the dealer can hit or stand on soft 17.\n- Set the starting chips, minimum bet, decks in the shoe, and an optional round limit.",
+          "highlight": false
+        }
+      ]
+    },
+    "character-tracker": {
+      "versions": [
+        {
+          "version": "1.1.1",
+          "date": "2026-10-01",
+          "notes": "- The description now says what it does in plain words.",
+          "highlight": false
+        },
+        {
+          "version": "1.1.0",
+          "date": "2026-09-14",
+          "notes": "- On compatible Engines, report only changed or removed tracker values while preserving unchanged state and locked rows. Older Engines retain the full-output format.",
+          "highlight": false
+        }
+      ]
+    },
+    "conversation-calls": {
+      "versions": [
+        {
+          "version": "1.1.10",
+          "date": "2026-11-11",
+          "notes": "- Changed: Calls reads characters through Marinara Engine instead of a bundled copy of its storage, so a later change to how the Engine stores characters can't leave them blank. The `[memory]` command saves only the character's memories, so a card edit made at the same time is kept. Needs a Marinara Engine with capability API 1.819 or newer. (#2242)",
+          "highlight": false
+        },
+        {
+          "version": "1.1.9",
+          "date": "2026-11-10",
+          "notes": "- Important: please install this update before your next Marinara Engine update. That Engine update stores personas in a new format, and older Calls versions read every persona there as blank: no name, description, appearance or About Me in calls, call prompts and persona videos. Calls now reads personas through Marinara Engine, which reads both formats. Your personas and chats stay as they are. (#2230)",
+          "highlight": true
+        },
+        {
+          "version": "1.1.8",
+          "date": "2026-11-06",
+          "notes": "- A call video that has just finished generating no longer shows as missing. Before, a call's video tile could show the clip as missing right after it finished, and keep showing that until the clips were checked again. (#2132)",
+          "highlight": false
+        },
+        {
+          "version": "1.1.7",
+          "date": "2026-10-20",
+          "notes": "- When a character changes their status or activity during a call, the change now goes on their character card, as it does after a chat reply, so it shows in every chat and lasts for the time they gave. Before, the call changed only this chat's copy of their schedule, and the change was soon lost. (#1498)",
+          "highlight": false
+        },
+        {
+          "version": "1.1.6",
+          "date": "2026-10-20",
+          "notes": "- Opening a call no longer changes the volume of, or mutes, a reply Marinara is reading aloud in another chat. The call's voice volume and mute apply only to the call's own voices.\n- A call in a chat that uses the Local Model now answers through Marinara's Local Model, as the chat does. Before, it stayed silent and showed no error.",
+          "highlight": false
+        },
+        {
+          "version": "1.1.5",
+          "date": "2026-10-20",
+          "notes": "- Calls now uses Marinara Engine's own settings, dialogs, voice playback, Local Model, Local Whisper, haptics, Spotify and chat saving instead of carrying copies of them. It no longer resets your Engine settings, starts a second Local Model, or overwrites chat changes saved while a call runs. The download is smaller. It needs a Marinara Engine release after 2.5.0. On 2.5.0 and older, the version you already have keeps working. (#1478, #1487)\n- During a call, the connection switcher and the sticker and emoji settings change the call's chat, not another chat.",
+          "highlight": false
+        },
+        {
+          "version": "1.1.4",
+          "date": "2026-10-13",
+          "notes": "- On phones, the Chat Settings bubble no longer covers the close button in Call Chat. It hides while Call Chat is open and comes back when you close it. (#1338)",
+          "highlight": false
+        },
+        {
+          "version": "1.1.3",
+          "date": "2026-10-13",
+          "notes": "- With a Claude (Subscription) connection, Calls no longer makes a hidden second request to name each session, and a request now stops with an error if Claude Code turns on claude.ai connectors. With a Marinara Engine release after 2.5.0, Claude Code also no longer adds your account email, the date or this computer's details to the prompt. Engine 2.5.0's Claude Code still adds them, and the server log warns about it until you update Marinara. (#1313)",
+          "highlight": false
+        },
+        {
+          "version": "1.1.2",
+          "date": "2026-10-12",
+          "notes": "- Characters can call you on their own again. With the call command on, a character who decides to call you now rings with an incoming call. Before this, nothing happened.",
+          "highlight": true
+        },
+        {
+          "version": "1.1.1",
+          "date": "2026-10-09",
+          "notes": "- Mic recording calls no longer lose some of your speech with \"Selected provider/model cannot receive provider-native audio input.\"\n- A call left in a background tab or behind other windows no longer cuts a sentence into pieces at short pauses. It now waits until it has heard about 3 seconds of quiet, so replies there can take a little longer.",
+          "highlight": true
+        },
+        {
+          "version": "1.1.0",
+          "date": "2026-10-09",
+          "notes": "- Mic recording calls use your own speech-to-text server when it is turned on in Connections → Speech to Text (newer Engines). Local Whisper still handles speech when the server is off or fails.\n- Speech you record while an earlier clip is still being transcribed now waits its turn instead of being dropped.",
+          "highlight": true
+        },
+        {
+          "version": "1.0.17",
+          "date": "2026-09-19",
+          "notes": "- Keep calls responsive when Safari blocks voice playback: wait for a new touch or key press, and let stopping a call cancel pending playback.",
+          "highlight": false
+        },
+        {
+          "version": "1.0.16",
+          "date": "2026-09-13",
+          "notes": "- SwarmUI video connections now generate character call clips using their saved workflow, resolution, frame rate, and LoRAs. Backup SwarmUI connections keep their own workflow settings.",
+          "highlight": true
+        },
+        {
+          "version": "1.0.15",
+          "date": "2026-09-13",
+          "notes": "- Keep required reasoning enabled for GLM 5.3 on NanoGPT and Z.AI when the selected effort is None.",
+          "highlight": false
+        }
+      ]
+    },
+    "custom-tracker": {
+      "versions": [
+        {
+          "version": "1.1.1",
+          "date": "2026-10-01",
+          "notes": "- The description now says what it does in plain words.",
+          "highlight": false
+        },
+        {
+          "version": "1.1.0",
+          "date": "2026-09-14",
+          "notes": "- On compatible Engines, report only changed or removed tracker values while preserving unchanged state and locked rows. Older Engines retain the full-output format.",
+          "highlight": false
+        }
+      ]
+    },
+    "gacha-forge": {
+      "versions": [
+        {
+          "version": "1.27.8",
+          "date": "2026-12-17",
+          "notes": "- A story beat that ends on a choice placed one line past its last line is accepted, with the choice after the last line, instead of failing. The fix is in the choice check Gacha Forge shares with Otome Hearth.",
+          "highlight": false
+        },
+        {
+          "version": "1.27.7",
+          "date": "2026-11-17",
+          "notes": "- Pictures paint, and the Engine's connections, characters and lorebooks load, when Marinara was installed with its Android app. The Engine there refused Gacha Forge's own requests with \"401: Android local authentication required\". They now carry the app's local secret, as the `mari` command's do, and only to the Engine on the same device.",
+          "highlight": false
+        },
+        {
+          "version": "1.27.6",
+          "date": "2026-11-16",
+          "notes": "- Maintenance rebuild for the shared choice-check helper. Gacha Forge's player choices work exactly as before.",
+          "highlight": false
+        },
+        {
+          "version": "1.27.5",
+          "date": "2026-10-29",
+          "notes": "- Maintenance rebuild for the shared expression-image lifecycle. Gacha Forge keeps its existing automatic expression behavior; the explicit repaint controls belong to Otome Hearth.",
+          "highlight": false
+        },
+        {
+          "version": "1.27.4",
+          "date": "2026-10-29",
+          "notes": "- Maintenance rebuild for the shared image-reference helper. Gacha Forge keeps its existing avatar and outfit reference behavior.",
+          "highlight": false
+        },
+        {
+          "version": "1.27.3",
+          "date": "2026-10-28",
+          "notes": "- Characters can equip their designated weapons even when a saved weapon has a different type from their role. The intended owner sees it in Gear and can equip it without regenerating the weapon. Signature skills still activate only for their owner; other characters keep the normal weapon-type rules.\n- On short landscape screens, Gear details keep their full height and the panel scrolls, so Choose and Change remain clickable instead of being clipped inside the card.",
+          "highlight": false
+        },
+        {
+          "version": "1.27.2",
+          "date": "2026-10-28",
+          "notes": "- The narrator, the chapter planners and characters writing messages are asked to read every character's mind more carefully: what each one knows, wants and feels.",
+          "highlight": false
+        },
+        {
+          "version": "1.27.1",
+          "date": "2026-10-28",
+          "notes": "- Scenes, key images, story event art, chat photos, Bond backgrounds and banners now send each character's face (their card's avatar, your persona's, or their saved portrait) and, when the picture paints them in the outfit they have on, that outfit's image too. A character card's unit used to send only its card avatar.\n- Banners and Bond backgrounds now paint a unit in the outfit it has on while **Outfits** is on, as chat photos do. Scenes and key images paint and send it only when **The story uses worn outfits** is on (off by default) and the scene does not dress the character itself.\n- Faces go before outfits, at most four images, the Engine's limit: outfits are left out first, and the log says so.\n- A new portrait or outfit is painted from the face alone, so the outfit a unit has on no longer leaks into its new look.",
+          "highlight": false
+        },
+        {
+          "version": "1.27.0",
+          "date": "2026-10-28",
+          "notes": "- A finished story event's fights now open on **Hard**, then **Very Hard**, while the event runs and Seasonal events is on: Hard once the event is done, Very Hard once every fight is won on Hard, as in a main chapter. They are the fights you played, stronger, at 5 Vigor each, and each win pays once per difficulty what a main chapter's Hard and Very Hard fights pay. No new fight is designed, and each difficulty keeps its own progress.\n- In **Chapters** a finished event shows its N, H and V marks, and **Enter event** while its Hard fights are open. **Events → Story events** counts its Hard and Very Hard wins.\n- A story event's map no longer lists a chapter's Funds, Aether and rank on Normal, which an event never paid, and a played event's map opens without waiting for a scene being written elsewhere.",
+          "highlight": true
+        },
+        {
+          "version": "1.26.3",
+          "date": "2026-10-28",
+          "notes": "- A story event you played now sits in **Chapters** right after the chapter it followed, as a finished Character Story does, instead of in a list below the next chapter. Its card says Done, Ended or Paused (Seasonal events off) and opens it to read its scenes again. Stories after the same chapter appear in the order you opened them. **Events → Story events** offers **Revisit played scenes** for a finished event, not **Continue event**.\n- A finished story event's map no longer offers Hard and Very Hard. Events are Normal-only, so those fights could never start, and **Start battle** did nothing. A fight that can't start now says why, with **Retry** and **Back**, in chapters, Character Stories, events, Materials and the Tower, and a cleared event fight is turned away before its briefing.\n- **Start battle** no longer stays disabled on a cheaper fight after another was refused for Vigor, and works at once in a world you switched to while a fight was starting.",
+          "highlight": false
+        },
+        {
+          "version": "1.26.2",
+          "date": "2026-10-28",
+          "notes": "- Nothing changes in play. Expression portraits, choice labels, dialogue voice picking, music briefs, soundtracks and a few log lines now take optional settings, so another package can reuse them. Gacha Forge keeps its own values for all of them.",
+          "highlight": false
+        },
+        {
+          "version": "1.26.1",
+          "date": "2026-10-28",
+          "notes": "- A chapter you forged before starting a story event no longer keeps pre-forging while the event holds it, and a big choice it already wrote no longer stops the event from starting, its scenes or its pre-forge. Once the event is finished, ends or Seasonal events is turned off, **Continue** on the chapter's map picks its pre-forge up again, and its choice waits for you as before. A Character Story's pending choice still stops the event from starting.\n- While story memory catches up, a companion chat, a character message or a Character Story knows only the scenes you have played, not the ones pre-forge wrote ahead or a Compress summary of them.",
+          "highlight": false
+        },
+        {
+          "version": "1.26.0",
+          "date": "2026-10-28",
+          "notes": "- **Chapters → What happens next** can offer the season's story event beside the next chapter and any Character Story, when the next chapter is not forged yet; otherwise **Events → Story events** starts it as before. It starts like a Character Story: its map opens and the next chapter waits. While it is open, its card takes the chapter's place.\n- Pre-forge now writes story events too: scenes ahead at no Vigor cost, each fight designed after the scene before it, art in **Story and images**, and the pre-forge bar with Cancel on the event's map. Written scenes can be played while the rest is written. It stops once the event ends.",
+          "highlight": true
+        },
+        {
+          "version": "1.25.2",
+          "date": "2026-10-28",
+          "notes": "- Backing out of a fight while it loads and entering another now loads the new fight, not the one you left. A fight request that never answers no longer blocks later fights.\n- In Formation, a swap seats both units before either one's passive fires, so a revive, Swap, Shuffle or Echo it sets off never puts a fourth unit in a row, and revived units are drawn where they are. Fights started earlier keep their rules.\n- On a small model, replies are much less likely to fail while memory catches up: the oldest chapter summaries, or the oldest chapters of the full story history, are left out only when the reply would not fit otherwise. The previous chapter, the scene so far and your decisions always stay.\n- Story memory no longer stops for good when a chapter it already remembers reads differently later: it keeps its first memory and goes on.\n- Seasonal event fights load again after a chapter was regenerated, and a fight that can't be set up now says why.",
+          "highlight": false
+        },
+        {
+          "version": "1.25.1",
+          "date": "2026-10-27",
+          "notes": "- Scenes that are already written can be played while pre-forge writes the rest of the chapter. Cleared scenes keep **Read again**, and a fight or a written scene you have reached keeps **Play** or **Start**. Only a scene that is not written yet waits for pre-forge, which writes it at no Vigor cost. Back on the chapter map, it turns into Play as soon as it is written.\n- Opening a weapon's page from Gear, or a relic's **Upgrade**, keeps the current view until the new one has loaded instead of cutting to an empty screen, and the relic you are upgrading is no longer faded out.",
+          "highlight": false
+        },
+        {
+          "version": "1.25.0",
+          "date": "2026-10-27",
+          "notes": "- Story memory recalls by meaning as well as by words, using the Engine's embedding model when one is set, and searches with what was just played or said instead of the chapter plan. Only clearly relevant memories come back: up to three chapter summaries and three side memories.\n- A unit's chats stay private. They are no longer folded into the shared overview, and never reach another unit's chat, a scene or event without that unit, or a fight.\n- Characters in scenes and chats know only what they saw, took part in or were told in the story, and nothing outside it.",
+          "highlight": true
+        },
+        {
+          "version": "1.24.10",
+          "date": "2026-10-27",
+          "notes": "- A seasonal story event can start right after you finish a chapter again. Only a story you are in the middle of keeps an event closed: a main chapter or Character Story part with some, but not all, of it played. One you forged but have not started yet no longer blocks it, and waits until the event is done.\n- The event card now says what to finish first (\"Finish Chapter 3\" or \"Finish Arden's Character Story\"), and starting a chapter while an event is open names the event to finish.",
+          "highlight": false
+        },
+        {
+          "version": "1.24.9",
+          "date": "2026-10-27",
+          "notes": "- A new chapter opens as soon as its plan is written. Its fights are no longer all designed before the chapter map appears: each fight is designed in the background right after the scene before it is written (by pre-forge or when you open it), so it is ready, with its enemy art, when you reach it.\n- Story memory summarizes only in the background, so writing a plan, scene, fight or chat no longer waits for it to catch up. Canon the saved overview does not cover yet is sent beside it as its summary, or as written for a fresh side story or chat. A summary already running on the same connection still finishes first; a separate summary connection avoids that.\n- Long chapters can be summarized again: summaries get at least 10k tokens of output room for thinking models (or the model's maximum, never below 8,192).",
+          "highlight": false
+        },
+        {
+          "version": "1.24.8",
+          "date": "2026-10-27",
+          "notes": "- In character chats, Enter now adds a new line instead of sending. Only **Send** sends your message, so a stray Enter can no longer send it early.\n- Auto in story scenes no longer turns itself off when background work starts or finishes, such as expression portraits, scenes written ahead or portraits painting, or when you switch tabs and come back. The current line's voice no longer replays either.\n- While a story is written in the background, Formation changes stick: a picked unit, a drag or the bench scroll are no longer reset mid-move, saves never land out of order, and a battle waits for your last change. The chapter map no longer redraws every few seconds, and background writing no longer stalls other screens.",
+          "highlight": false
+        },
+        {
+          "version": "1.24.7",
+          "date": "2026-10-27",
+          "notes": "- New **Expression portraits** setting in World → Sources → Images, off by default. Story portraits then show anger, fear, sadness or joy line by line, marked in the same request that writes the scene. Four faces per look are painted in the background, only for characters who speak. A failed set is not retried on its own: turn the setting off and on to try once more.\n- Your persona keeps its own voice even when another character shares part of its name, and turning Voice other characters off and on again no longer asks to pay again for combat lines that were never made.",
+          "highlight": false
+        }
+      ]
+    },
+    "hierarchical-maps": {
+      "versions": [
+        {
+          "version": "1.8.1",
+          "date": "2026-11-17",
+          "notes": "- World Maps reads and saves its agent settings again when Marinara was installed with its Android app. Before, the Engine there refused those requests with \"401: Android local authentication required\", so map building could not find its connection and its settings were not saved. They now carry the app's local secret, as the `mari` command's do.",
+          "highlight": false
+        },
+        {
+          "version": "1.8.0",
+          "date": "2026-11-01",
+          "notes": "- **The Story Location bar always shows where you are.** In a deep map the bar used to show the path from the top, so the place you are actually in was cut off. It now shows as much of the path as fits, ending with your current place and starting with \"…\" when places above are left out. Open the bar to see the full path, and choose what the bar shows: as much as fits, your current place only, your place and the two above it, or the full path as before. The choice is kept on this device; hovering the bar still shows the full path.",
+          "highlight": true
+        },
+        {
+          "version": "1.7.1",
+          "date": "2026-10-23",
+          "notes": "- Require the Engine version that supplies agent reference lorebooks, so an older Engine with a different capability update cannot accept an incompatible World Maps package. Update both the Engine and World Maps together.",
+          "highlight": false
+        },
+        {
+          "version": "1.7.0",
+          "date": "2026-10-23",
+          "notes": "- World Maps can use the reference lorebook selected for it in Chat Settings. Matching entries help chat-specific map creation, replacement, expansion and prompt previews without changing the map builder's other lore sources or global templates. Update both the Engine and World Maps to use this setting.",
+          "highlight": true
+        },
+        {
+          "version": "1.6.0",
+          "date": "2026-10-23",
+          "notes": "- When the Game Master moves the party to a place more than one step away on the map, such as a boat to the next town, the map now follows by the shortest route instead of staying put. Before, only a move to a place one step away (a place inside, the place around it, or a linked place) moved the map.",
+          "highlight": true
+        },
+        {
+          "version": "1.5.2",
+          "date": "2026-10-20",
+          "notes": "- World Maps now uses Marinara Engine's own chat state, notifications and libraries instead of carrying copies of them. A pending map move you cleared no longer comes back, and its notifications appear where you put yours. The download is smaller. It needs a Marinara Engine release after 2.5.0. On 2.5.0 and older, the version you already have keeps working. (#1487)",
+          "highlight": false
+        },
+        {
+          "version": "1.5.1",
+          "date": "2026-10-01",
+          "notes": "- The description now says what it does in plain words.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.0",
+          "date": "2026-09-30",
+          "notes": "- Maps can now hold up to 5,000 locations instead of 500, so a whole world fits with its buildings, floors and rooms. Game Mode uses these larger maps on Marinara Engine versions that include the matching update; older versions skip a map over 500 locations when a game starts.",
+          "highlight": true
+        },
+        {
+          "version": "1.4.3",
+          "date": "2026-09-20",
+          "notes": "- Child-location maps now use the same square canvas in the editor and runtime, keeping square artwork aligned with the 100×100 coordinate grid. The background picker includes image size guidance.",
+          "highlight": false
+        }
+      ]
+    },
+    "inventory-tracker": {
+      "versions": [
+        {
+          "version": "1.2.2",
+          "date": "2026-11-03",
+          "notes": "- Fixed the tracker often missing purchases, drops and pickups. The agent is now shown that every change belongs under currencies, equipped or inventory, so it stops sending changes in a form the tracker ignored.",
+          "highlight": true
+        },
+        {
+          "version": "1.2.1",
+          "date": "2026-10-01",
+          "notes": "- The description now says what it does in plain words.",
+          "highlight": false
+        },
+        {
+          "version": "1.2.0",
+          "date": "2026-09-14",
+          "notes": "- Track established item descriptions and storage locations on compatible Engines, preserving unchanged details and locked values.",
+          "highlight": true
+        },
+        {
+          "version": "1.1.0",
+          "date": "2026-09-14",
+          "notes": "- On compatible Engines, report only changed or removed tracker values while preserving unchanged state and locked rows. Older Engines retain the full-output format.",
+          "highlight": false
+        }
+      ]
+    },
+    "long-term-memory": {
+      "versions": [
+        {
+          "version": "1.6.13",
+          "date": "2026-11-28",
+          "notes": "- In Sources, filtering Chat Messages to a branch now also lists the imported pieces from a parent chat whose messages are hidden in that branch. You can extract them again or delete them from there. A piece that skips messages now names only the message numbers it holds in its title, such as \"messages 1-4, 9-12\". The count and range on its row still run from its first message to its last.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.12",
+          "date": "2026-11-28",
+          "notes": "- The Review count now includes memories that a read could not save, so it may go up after this update on installs that already have some in Review. The memories the read did save still apply as before.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.11",
+          "date": "2026-11-27",
+          "notes": "- If an error says your connection doesn't serve your extraction model, an import now tells you to check the model name. A plain \"Not Found\" error doesn't count, because a wrong connection address can cause it too. After the model-name error an import starts no new pieces and leaves them for a later run, though pieces already being read still finish. It stops the same way when a login or quota error arrives with an error code Long-Term Memory recognizes.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.10",
+          "date": "2026-11-27",
+          "notes": "- If you extract a source again after saving memories from it, and its text hasn't changed, a read that would create new memories now waits in Review so you can catch reworded copies. This lasts while the earlier draft is kept. By default, a finished draft is removed after 30 days.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.9",
+          "date": "2026-11-27",
+          "notes": "- Extraction no longer drops a memory because the model wrote its subject ID with capitals, spaces or punctuation. It cleans up the ID and keeps the memory.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.8",
+          "date": "2026-11-27",
+          "notes": "- A branch's chat summary no longer shows as new in Sources when another chat of its conversation already saved memories from the same messages. It shows under Imported with \"Already saved from\" and a link to that memory, and Import all new and auto-import skip it.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.7",
+          "date": "2026-11-20",
+          "notes": "- Chat summaries get a story date when they say which messages they cover, and Conversation day and week summaries get their own days. Find story dates dates the ones imported before.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.6",
+          "date": "2026-11-20",
+          "notes": "- The Vault and Sources open and respond quickly with a very large character library (tens of thousands of cards) instead of freezing for minutes.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.5",
+          "date": "2026-11-19",
+          "notes": "- New memories from Roleplay and Game chats carry the story date the World State tracker saved, and Conversation memories carry the real date.\n- Find story dates reads your existing memories' chat text for in-story dates and time skips, shows what it found with the exact words it relied on, and saves only what you apply.\n- Memories show their story date in the Vault, where you can correct it, and the story's timeline reaches the AI with its dates.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.4",
+          "date": "2026-11-19",
+          "notes": "- Read from, the choice between reading messages or finished summaries in the background, can be set once for every chat in Memory Settings under \"Memories from chats\". A chat follows it until you pick its own in Chat Settings, and \"Use the default for all chats\" there goes back. The default stays Messages, so no chat changes until you pick Summaries.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.3",
+          "date": "2026-11-16",
+          "notes": "- A chat can read its summaries instead of its messages in the background. Set \"Read from\" to Summaries in Chat Settings under \"Memories from this chat\". A summary is read once it covers a finished stretch, and one that keeps changing stays in Sources. The default stays Messages, so no chat changes until you pick Summaries.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.2",
+          "date": "2026-11-16",
+          "notes": "- Background import no longer reads a message piece that failed again each time a later piece closes; it is read again on Retry in Chat Settings, after a change of the extraction connection, or on the first reply after ten minutes.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.1",
+          "date": "2026-11-14",
+          "notes": "- \"Checked N of M\" in the three AI checks counts only memories the model actually reviewed, and a check that stops at its limit has a \"Check the next batch\" button, so every memory can be reviewed.",
+          "highlight": false
+        },
+        {
+          "version": "1.6.0",
+          "date": "2026-11-14",
+          "notes": "- The Memory Vault has a Graph view of your memories and their links.\n- Each reply has a Long-Term Memory card in the chat's Agent activity panel and drawer, and Activity has its own page.\n- Branched chats remember what their other branches saved and keep their latest messages visible.\n- Recall is set by one token budget, uses whole memories only and matches the meaning of the latest messages.\n- Extraction saves fewer, story-level memories, and \"Newest messages to leave for later\" keeps it off a scene that is still going. Background import now reads messages only; import chat summaries by hand from Sources.\n- Sharing is set per Agent, with \"Can read\" and \"Can add\" switches.\n- New: setup and a tour with Mari, a one-time \"What's new\", and three AI checks for older memories (\"Tidy with AI\", \"Link older relationships\", \"Find duplicate people\") that change only what you tick.\n- Memory Settings, Sources, Review and the Vault are simpler to read.\n- Needs an Engine with Capability API 1.820.",
+          "highlight": true
+        },
+        {
+          "version": "1.5.29",
+          "date": "2026-11-01",
+          "notes": "- Long-Term Memory no longer imports Advanced Memory scene recaps. Chats that use Advanced Memory are extracted from their own summaries and messages, so their memories get keywords, links and threads, and \"Hide remembered messages\" works for them. Memories already imported from recaps stay.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.28",
+          "date": "2026-11-01",
+          "notes": "- In a hands-off mode, one memory worded like a scene action now waits in Review on its own while the rest of that batch is still saved. Everyday habits such as \"keeps\", \"carries\" or \"wears\" no longer trigger the warning.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.27",
+          "date": "2026-11-01",
+          "notes": "- Memory Settings → Sharing shows how many memories each other Agent added this week, and lists an Agent that has only added memories.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.26",
+          "date": "2026-11-01",
+          "notes": "- The Memory Vault shows a Slurp or Advanced Memory chip on memories that Slurp or Advanced Memory added, in the list and at the top of the editor.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.25",
+          "date": "2026-11-01",
+          "notes": "- Chat Settings puts \"Memories from this chat\" first and shows what happened in plain parts (saved today with a check, waiting for you with a clock, Review only when something waits), with clear lines when nothing is new or memories are added by hand; the \"After a reply\" sample in Extraction and the setup guide looks the same.\n- The setup guide's import step says new messages are already being collected when you chose a hands-off mode, and \"Hide imported messages from the AI\" is now \"Hide remembered messages from the AI\" with a short note that your latest messages always stay.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.24",
+          "date": "2026-11-01",
+          "notes": "- An Agent that adds memories can ask recall to leave out what it added itself, so its own facts do not come back as new.",
+          "highlight": false
+        }
+      ]
+    },
+    "memory-nag": {
+      "versions": [
+        {
+          "version": "1.2.1",
+          "date": "2026-10-20",
+          "notes": "Memory Nag now uses Marinara Engine's own libraries and data cache for its screens instead of carrying copies of them, so the download is smaller. It needs a Marinara Engine release after 2.5.0. On 2.5.0 and older, the version you already have keeps working. (#1487)",
+          "highlight": false
+        },
+        {
+          "version": "1.2.0",
+          "date": "2026-10-13",
+          "notes": "Scans now read Roleplay whispers the way the Engine's own agents do, marked private with who they were for, so a promise made in a whisper can become a memory. A message that is only a whisper is no longer read as empty. This needs a Marinara Engine that shares whispers with Agents; older versions keep reading public messages only.",
+          "highlight": true
+        },
+        {
+          "version": "1.1.3",
+          "date": "2026-10-01",
+          "notes": "The description now says what it does in plain words.",
+          "highlight": false
+        },
+        {
+          "version": "1.1.2",
+          "date": "2026-09-13",
+          "notes": "Automatic scans wait while a manual message-range scan is active, avoiding duplicate model charges between batches. Finished, stopped, failed, and abandoned scans release the guard without losing checkpoint progress.",
+          "highlight": false
+        },
+        {
+          "version": "1.1.1",
+          "date": "2026-09-11",
+          "notes": "Send the saved admin secret on plain-HTTP remote clients too, matching the Engine, so Create Memories no longer fails with an X-Admin-Secret error on LAN and Termux setups.",
+          "highlight": false
+        },
+        {
+          "version": "1.1.0",
+          "date": "2026-09-09",
+          "notes": "Choose all unprocessed messages or a specific message range when creating vault memories, so long chats can skip stale history. Closing the progress or prompt window keeps the underlying chat settings open.",
+          "highlight": false
+        }
+      ]
+    },
+    "noodle": {
+      "versions": [
+        {
+          "version": "1.5.19",
+          "date": "2026-11-17",
+          "notes": "- Changed: Noodle's switches, checkboxes and loading rings are now the ones Marinara Engine hands to packages, so they look and work like the Engine's own. Needs a Marinara Engine with capability API 1.830 or newer.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.18",
+          "date": "2026-11-15",
+          "notes": "- Fixed: on Marinara Engine versions that load the character list one page at a time, Noodle found none of your characters, so there was nobody to invite. (#2318)",
+          "highlight": false
+        },
+        {
+          "version": "1.5.17",
+          "date": "2026-11-14",
+          "notes": "- Fixed: \"Edit image instructions\" on a character's Noodle profile opens the character's Selfie instructions in the Images tab, where Marinara Engine keeps them now, instead of the Convo tab. Needs a Marinara Engine with capability API 1.826 or newer. (#2296)",
+          "highlight": false
+        },
+        {
+          "version": "1.5.16",
+          "date": "2026-11-13",
+          "notes": "- Fixed: A profile now loads and pages all of that account's posts, not only the ones already loaded in the main timeline. Activity links to older posts now open the post, or show an error when it is gone. The Likes tab loads every post the account liked and has a \"Load more\" button. Activity also covers older posts that got recent likes, replies and reposts, and older posts that mention you. (#2273)",
+          "highlight": false
+        },
+        {
+          "version": "1.5.15",
+          "date": "2026-11-11",
+          "notes": "- Changed: Noodle reads characters and character groups through Marinara Engine instead of a bundled copy of its storage, so a later change to how the Engine stores characters can't leave them blank. Needs a Marinara Engine with capability API 1.819 or newer. (#2242)",
+          "highlight": false
+        },
+        {
+          "version": "1.5.14",
+          "date": "2026-11-10",
+          "notes": "- Important: please install this update before your next Marinara Engine update. That Engine update stores personas in a new format, and older Noodle versions read every persona there as blank: no name, description, appearance or About Me in posts, profiles and pictures. Noodle now reads personas through Marinara Engine, which reads both formats. Your personas and chats stay as they are. (#2230)",
+          "highlight": true
+        },
+        {
+          "version": "1.5.13",
+          "date": "2026-11-08",
+          "notes": "- With Include descriptions on, a character's Image Generation Appearance Override now reaches Noodle's images word for word. Interpret image prompts no longer rewords or drops it, and with Interpret image prompts off it now replaces the character's Appearance instead of being left out. (#2182)\n- A character's post image that names your persona or @mentions it now includes your persona: its appearance, Image Generation Appearance Override first, with Include descriptions on, and its avatar with Use avatar references on. (#2182)",
+          "highlight": false
+        },
+        {
+          "version": "1.5.12",
+          "date": "2026-10-30",
+          "notes": "- The \"Long-Term Memory isn't sharing memories\" line now clears as soon as sharing is turned back on.\n- Turning on \"Use memories from Long-Term Memory\" now offers to turn on Long-Term Memory's sharing when it is off.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.11",
+          "date": "2026-10-29",
+          "notes": "- New, off by default: Advanced → \"Use memories from Long-Term Memory\". Posts can draw on what Long-Term Memory remembers about each account's character, as whole memories or only the parts that fit the posts. Turning it on asks first, and a note appears if Long-Term Memory isn't installed or isn't sharing memories.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.10",
+          "date": "2026-10-25",
+          "notes": "- Posts, replies, and expanded prompt editors keep the text you are typing visible above the mobile landscape keyboard. Noodle hides its mobile navigation while the keyboard is open and restores it when you finish typing.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.9",
+          "date": "2026-10-21",
+          "notes": "- Image failures marked nonretryable by the Engine no longer start automatic replacement requests.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.8",
+          "date": "2026-10-20",
+          "notes": "- The sticker, emoji, picture and poll menus now open inside Noodle. That hides the chat emoji-selection settings, which 1.5.7 meant to hide but still showed, and the menus are no longer see-through.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.7",
+          "date": "2026-10-20",
+          "notes": "- Noodle now uses Marinara Engine's own settings, dialogs, notifications, Local Model and connection queue instead of carrying copies of them. It no longer resets your Engine settings or starts a second Local Model, its background refreshes wait while a chat on the same connection is replying, and its notifications appear where you put yours. The download is smaller. It needs a Marinara Engine release after 2.5.0. On 2.5.0 and older, the version you already have keeps working. (#1478, #1487)\n- The sticker and emoji pickers no longer show the chat emoji-selection settings. Those belong to a chat, and Noodle has none.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.6",
+          "date": "2026-10-13",
+          "notes": "- With a Claude (Subscription) connection, Noodle no longer makes a hidden second request to name each session, and a request now stops with an error if Claude Code turns on claude.ai connectors. With a Marinara Engine release after 2.5.0, Claude Code also no longer adds your account email, the date or this computer's details to the prompt. Engine 2.5.0's Claude Code still adds them, and the server log warns about it until you update Marinara. (#1313)",
+          "highlight": false
+        },
+        {
+          "version": "1.5.5",
+          "date": "2026-10-11",
+          "notes": "- Each character can now use their own image generation connection for Noodle images. Open the character's Noodle profile, choose Edit profile and pick it under Image connection. The choice saves right away. Use Noodle image connection keeps the connection from Noodle's settings. Noodle still needs an image connection in its settings or a default image connection before it makes images.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.4",
+          "date": "2026-10-11",
+          "notes": "- The switch that adds a character's image instructions to their Noodle images is now in Noodle. Open the character's Noodle profile, choose Edit profile and find it under the profile fields. Edit image instructions opens the character's Convo tab, where you write the instructions. Your current choice carries over. The link needs Marinara Engine with capability API 1.67; on an older Engine, the switch works without the link.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.3",
+          "date": "2026-10-09",
+          "notes": "- Interpret image prompts now works without an Agents default connection. When none is set under Settings → Connections → Defaults, Noodle's own text connection rewrites the image prompt. Before, the rewrite was skipped, so your image connection's Image Prompting Instructions had no effect and the style profile's Style text was pasted into the prompt.\n- Include descriptions now gives the character's appearance notes to the AI that rewrites the image prompt instead of leaving them in the prompt it edits, where they reached ComfyUI as plain text. With Interpret image prompts off, the notes are still added as written.\n- Style text you write into Auto or a copy of it now guides the rewrite too.\n- If the rewrite copies a full sentence of your Image Prompting Instructions, the Style text or the character's image habits, Noodle removes it. Short phrases and tag lists such as \"masterpiece, best quality\" stay.\n- The help texts now say what happens when Interpret image prompts is off.",
+          "highlight": true
+        },
+        {
+          "version": "1.5.2",
+          "date": "2026-10-09",
+          "notes": "- Image prompts no longer include text meant for the AI that writes them. The poster's Personality and image habits and your image connection's Image Prompting Instructions now only guide the rewrite that Interpret image prompts runs. Before, Noodle pasted them word for word into the prompt sent to ComfyUI and other image services, which broke tag-only prompts. With Interpret image prompts off, or when the rewrite fails, the image service gets the prompt without them.\n- A style profile's Style text now reaches the rewrite once, as guidance, instead of also sitting in the prompt it edits. The Auto profile's note \"Infer a consistent visual style from the character, game, scene, and selected image model\" never ends up in the image prompt. Style text from the other profiles still applies when no rewrite runs.",
+          "highlight": true
+        },
+        {
+          "version": "1.5.1",
+          "date": "2026-10-04",
+          "notes": "- New Show images to the writer switch in Settings → Advanced → Image Understanding. Turn it off and Noodle never sends timeline images to the model that writes your timeline. Image captioning, when on, still sends them to the captioning connection, which is the Noodle generation connection unless you choose another. The switch is on by default, so nothing changes unless you turn it off.\n- The Image captioning help now says what happens when it is off: the writer model gets up to 8 recent timeline images, if Show images to the writer is on and the model accepts them.",
+          "highlight": false
+        },
+        {
+          "version": "1.5.0",
+          "date": "2026-10-03",
+          "notes": "- Noodle can now translate posts and comments for you. Turn on Translate posts automatically in Settings → General. It uses the translator defaults you saved in a chat's Translation settings and leaves what your personas wrote alone. Posts already in your language get no extra copy, and turning the switch off stops the translations still waiting.\n- Translations now stay after you refresh the timeline, leave Noodle or reload the page, and a translation you hide stays hidden. This browser keeps them, so another device translates again.",
+          "highlight": true
+        }
+      ]
+    },
+    "otome-forge": {
+      "versions": [
+        {
+          "version": "0.49.4",
+          "date": "2026-12-17",
+          "notes": "- A scene that ends on a choice no longer fails with \"The model's reply wasn't in the expected format\" when the model places that choice one line past the end of the scene. Models often write the number of lines where the rules ask for the last line's number, and trying again repeated the same slip. The choice now goes after the last line.",
+          "highlight": false
+        },
+        {
+          "version": "0.49.3",
+          "date": "2026-11-28",
+          "notes": "- Characters sound less alike and less scripted. The story prompt's rule on how people speak is replaced with a fuller one: voices differ in cadence, vocabulary and formality, people interrupt, hesitate, dodge and chat about nothing, and being clever shows in what someone notices, not in how exactly they talk. The change reaches your story from the next scene.\n- A new love interest's or friend's bible no longer gets a way of building sentences, such as numbering their points, as a verbal habit, and its sample lines read as said on the spot. A story made earlier keeps its bibles: if someone in it keeps counting things off, edit their voice in **Your cast**.",
+          "highlight": false
+        },
+        {
+          "version": "0.49.2",
+          "date": "2026-11-28",
+          "notes": "- A love interest who comes into a scene in other clothes now changes on screen too. The scene writer was describing changes of clothes without the command that dresses the picture, so the sprite stayed in the old look. The scene writer may also put someone in night clothes before they sleep; it no longer skips straight to the next day's clothes. The changes reach your story from the next scene.",
+          "highlight": false
+        },
+        {
+          "version": "0.49.1",
+          "date": "2026-11-27",
+          "notes": "- Characters speak less like a script. Four lines of the story prompt are reworded: speech is said on the spot and no longer has to come in whole sentences, counted points (\"One… Two…\") and mirrored pairs (\"You have X, and I have Y\") are banned, and a love interest's grand way of talking shows only now and then. The change reaches your story from the next scene.",
+          "highlight": false
+        },
+        {
+          "version": "0.49.0",
+          "date": "2026-11-27",
+          "notes": "- In the story, the love interests and your protagonist change into looks they own when a scene calls for it, and their picture changes too. Each chapter offers everyone's everyday look plus up to three 3★, two 4★ and one 5★ painted looks, picked at random. A chapter starts in what everyone wore when the previous one ended.\n- **Wear at home** now changes only Home. The story no longer dresses anyone in what you pick there.\n- On a date, the love interest chooses their own look in its first scene. The look you pick for yourself on a date or a hangout is for that outing only, and Home keeps its own.\n- A scene's key image, a date's keepsake and a hangout's memento show everyone in what they wear in that scene.\n- The first time a scene puts a love interest in a look, that look gets its five faces, as **Wear at home** does.",
+          "highlight": true
+        },
+        {
+          "version": "0.48.0",
+          "date": "2026-11-27",
+          "notes": "- **Album → Hangouts** shows rounded cards, as **Album → Dates** does.\n- **Close** stops a hangout while it's being planned. A friend's invitation you were accepting stays open.\n- **Plan a hangout** has an optional **What do you want to talk about?** field, for up to 300 characters.\n- Before a main chapter's first scene, its planner may ask you up to two questions about your protagonist, in **Before this chapter**. Each answer shapes the scene it was asked for.\n- In their own **Messages** thread, a love interest can note down something you tell them. They keep three notes, a new one replacing the oldest, and remember them in Messages and in the story. You don't see the notes.\n- With an image connection, a love interest can send a selfie (1 image) in their own thread. A reply's selfie paints by itself unless **Ask before painting** or prompt review is on. One in a message they write first waits for **Paint the selfie**. Explicit Heat and the Explicit image rating allow an explicit one.",
+          "highlight": true
+        },
+        {
+          "version": "0.47.2",
+          "date": "2026-11-26",
+          "notes": "- With a NovelAI connection, a picture of two or more people sends NovelAI a reference for each person who has a picture, as NovelAI's own app does, so each one's own picture guides how they look. Before, it sent only the main character's reference, which gave everyone that person's face and hair.\n- On NovelAI and other tag models, a key image of a scene that isn't explicit is much less likely to come out nude, even under Explicit Heat and the Explicit image rating. Its negative prompt now also names nudity in tags (`nude, topless, nipples, sex`), which those models read.",
+          "highlight": false
+        },
+        {
+          "version": "0.47.1",
+          "date": "2026-11-25",
+          "notes": "- **Close and remember** sends you back to **Messages** at once and writes the memory in the background. The row says **Remembering…**, then what it earned. A close that fails keeps the conversation open, with **Try again**.\n- **Repaint**, **Repaint expressions** and a reviewed **Paint the cast** paint in the background. You can leave **Your cast** while they paint, and the new picture appears once it's saved.",
+          "highlight": false
+        },
+        {
+          "version": "0.47.0",
+          "date": "2026-11-25",
+          "notes": "- Friends have stickers of their own, one for each friend level: five in all. With images on, they are painted as a love interest's are. **Album → Stickers** lists them after the love interests', with **Repaint**. A friend's Messages thread offers them, and the friend sends them too.\n- In **Everyone**, you can send every sticker you have: yours, and every painted one of your love interests and friends.\n- **Story → Friends** no longer shows a line about each friend under their stars.\n- In **Album → Hangouts**, **Plan a hangout** no longer touches the hangouts below it.",
+          "highlight": true
+        },
+        {
+          "version": "0.46.2",
+          "date": "2026-11-25",
+          "notes": "- **Add a friend** from someone you've met lets you choose one of your characters for them, or none. The one their name matches comes chosen, and their portrait is painted from that character's picture, as a love interest's is.\n- **Settings → Stories → Your cast** lists your friends under the love interests. Each has their appearance, their character card and their bible, behind **Show spoilers**, and you can edit it. Their faces can be repainted there too.\n- A friend's portrait, looks and faces are cut out of their background, as a love interest's are, so they no longer stand on pink. A portrait painted before this is cut out the next time the story opens.",
+          "highlight": false
+        },
+        {
+          "version": "0.46.1",
+          "date": "2026-11-25",
+          "notes": "- A tag image style profile (**Danbooru / Illustrious**, **Anime**) no longer writes its own description into image prompts; its tags still apply.\n- NovelAI backgrounds follow your **Image style**: they no longer switch to NovelAI's own scenery style.\n- Memory covers stay at most Suggestive, as banner art and looks do. Only story CGs of explicit scenes can be explicit.",
+          "highlight": false
+        },
+        {
+          "version": "0.46.0",
+          "date": "2026-11-24",
+          "notes": "- **Settings → Images** has **Backgrounds** and **Scene art**: another image connection for places, and for story CGs, date keepsakes, hangout mementos and photos. Both use your image connection until you choose.\n- With a NovelAI connection, pictures are written in NovelAI's style: tags with the people counts first, its quality tags and its negative preset. A scene sends NovelAI one character reference, and the prompt decides what everyone wears.\n- **Image style** now adds to your Engine image style instead of replacing it.\n- Explicit key images name what they show plainly and are drawn uncensored.",
+          "highlight": true
+        },
+        {
+          "version": "0.45.0",
+          "date": "2026-11-24",
+          "notes": "- **Friends:** on **Story**, **Add a friend** takes someone you've met, one of your characters or someone new: platonic, five levels shown as stars, as many as your love interests, one each story arc. Each gets a bible, a painted portrait and faces, a voice and a **Messages** thread.\n- Chapters bring friends in, and they earn friendship there, in Messages and on hangouts, planned in **Album → Hangouts**, with a memento to paint. Each level from 2 to 5 opens a story with them; level 5's gives you a look and their card, and they can talk to a love interest for you.\n- Friends can be hurt, and a make-up story clears it. **Settings → Connections** sets how often they write or invite you each week.\n- **End the Story:** once every love interest reaches level 20, play a finale, then an epilogue. Afterwards every chapter can still be read.",
+          "highlight": true
+        },
+        {
+          "version": "0.44.1",
+          "date": "2026-11-24",
+          "notes": "- Stories have more friction. People in the world want their own things, so they clash with you and with each other, and the love interests clash among themselves too. Most story arcs now have an antagonist; breathing-room arcs still don't.\n- With **Emotion cues** on, a line that starts with \"…\" keeps it in the dialogue box. \"…and something\" no longer shows as \"and something\".",
+          "highlight": false
+        },
+        {
+          "version": "0.44.0",
+          "date": "2026-11-24",
+          "notes": "- You can choose Home's music. In **Album → Soundtrack**, press the house beside a track to play it on Home and the other story screens instead of Home's own music. A mood or a chapter's theme can be chosen. Press the house again to go back.",
+          "highlight": true
+        },
+        {
+          "version": "0.43.1",
+          "date": "2026-11-24",
+          "notes": "- A side character's sprite can be painted again. While they speak, **Repaint** with their name sits beside the place's own **Repaint**, for 1 image. Their sprite stays on screen while the new one paints, and stays if that paint fails.",
+          "highlight": false
+        },
+        {
+          "version": "0.43.0",
+          "date": "2026-11-24",
+          "notes": "- Setup's **Connections** step now asks for **Voices** and **Music**, as in **Settings → Audio**: **Voice the dialogue**, **Voice everyone else**, **Emotion cues** and music generation. The prologue is written and played with what you choose there.\n- A new story paints each love interest's expressions right after their portrait, before the prologue's places and key moments.\n- Changing the **Story** connection no longer turns **Planning**, **Messages** or **Memory** into **Same as Story** when they used the same connection. Each keeps the connection you picked for it.\n- With **Emotion cues** on, voiced lines no longer repeat words. Scenes no longer ask for stammering, stuttering or hesitation cues, which ElevenLabs performs by saying words twice, and such cues in older scenes are left out when their lines are voiced.",
+          "highlight": true
+        },
+        {
+          "version": "0.42.0",
+          "date": "2026-11-23",
+          "notes": "- Once in every arc, the middle chapter's last scene ends on a riddle, a small mystery or a suspect to name. Tap **Answer…** and type one word. Capitals, accents and punctuation don't matter, so \"nozka\" counts for \"nóżka\". The next chapter plays out what follows from a right or a wrong answer.",
+          "highlight": true
+        },
+        {
+          "version": "0.41.0",
+          "date": "2026-11-23",
+          "notes": "- An arc can take you far from where the story began, to another city or land of its world. Its goal is an event, an adventure, a problem or a mystery of its own, solved in its last chapter, and love interests still reveal the central mystery arc by arc.\n- At any Heat, a love interest's affection brings scenes of tension at first and, past level 10, smaller intimate scenes too, such as a massage or a bath together.\n- Memories, Moments, first-wear and figurine scenes are side stories set between main chapters. The next main chapter carries on from the previous one, not from them; only a bond story is picked up from.\n- Dialogue and narration read more naturally: conversations run like real ones, and your protagonist may be silly or wrong. Sentence patterns such as \"not X, but Y\" are banned in narration only.",
+          "highlight": true
+        },
+        {
+          "version": "0.40.0",
+          "date": "2026-11-23",
+          "notes": "- Love interests can bring back older moments you shared with them outside the story. Conversations you closed in Messages (the group chat's too), Snapshots, Tarot night readings and your Read Them, Claw Machine and Kitty Cards games are now indexed by meaning, as chapter summaries are, with the story's **Memory recall embeddings** (Built-in by default, with no model calls). Before, a prompt carried only the newest of them. When a story has more than fit, the few older ones closest to the scene or message now go in first. In Messages they go in beside the newest, after the part of the prompt that is cached, so a conversation's replies still read it from the cache.\n- They reach only the prompts they reached before: a love interest's own only theirs and scenes they're in, the group chat's only those of who was in it.\n- With a connection chosen for **Memory recall embeddings**, those memories are sent to it too, and so is what a prompt is about when it looks for them.",
+          "highlight": true
+        }
+      ]
+    },
+    "quartermaster": {
+      "versions": [
+        {
+          "version": "0.1.34",
+          "date": "2026-11-17",
+          "notes": "- Item and outfit pictures paint when Marinara was installed with its Android app. The Engine\n  there refused Quartermaster's requests with \"401: Android local authentication required\"; they\n  now carry the app's local secret, as the `mari` command's do.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.33",
+          "date": "2026-11-01",
+          "notes": "- The item editor's Delete file / Unlink choice closes if the item's image changes while it's\n  open, so Delete never removes a different file than the one it names.\n- A failed Unlink in the item editor can be tried again.\n- The [i] details on bag cards stay inside the dock after they load.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.32",
+          "date": "2026-10-28",
+          "notes": "- Attempted fix for item images going missing. An uploaded or generated image now stays with its\n  item, even after a rename. Images uploaded before this update are kept on rename too.\n- A dropped connection no longer hides item images until you reload.\n- Item editor: a line under the name shows which image file the item uses. Unlink sends this\n  chat's item back to matching by name without deleting the file.\n- Bag cards have an [i] on the image with the same details. Deleting an image file moved to the\n  × in the item editor, which says the file is shared by every chat and offers Unlink instead.\n- A new image never replaces another item's file: it's saved as \"apple (1).png\" and so on.\n- Item names with characters like \"/\" upload correctly.",
+          "highlight": true
+        },
+        {
+          "version": "0.1.31",
+          "date": "2026-10-25",
+          "notes": "- No changes you'll notice: a code comment was corrected.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.30",
+          "date": "2026-10-25",
+          "notes": "- Accepting or keeping a pending item change and then switching chats before it finishes no\n  longer shows that chat's result in the chat you switched to.\n- The \"Only you can change it — becomes shown\" help now says removals are skipped too.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.29",
+          "date": "2026-10-25",
+          "notes": "- Hide items and outfits from their ⋯ menu. Hidden ones get their own Bag tab and are kept from\n  the agent: it only sees a hidden item while you're wearing it.\n- New Hidden Items settings choose what the agent may do to a hidden item, and whether it asks\n  first. Asking shows the change side by side so you can accept it or keep the old details.\n- Lock an item's description from the item editor so the agent can't change it.\n- Feed appearance has seven options, including equipped item names and descriptions. Outfit\n  portraits follow the same setting.\n- Build Wardrobe can use hidden items when you allow it, and always asks you about each one first.\n- Optional Delete button on item and outfit cards (Settings → Display, saved per device).\n- Re-equipping an outfit whose item was deleted now brings the item back with its default slot.",
+          "highlight": true
+        },
+        {
+          "version": "0.1.28",
+          "date": "2026-10-17",
+          "notes": "- Build Wardrobe layers clothing properly: when two pieces of an outfit share a layer (tights and a\n  skirt over them), the outer one moves up a layer instead of being left out.\n- New artwork for the clothing layers, socks and Extra Wearable slots; the inner torso and legs\n  icons are now a shirt and leggings.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.27",
+          "date": "2026-10-16",
+          "notes": "- Clothing layers on the portrait ring are now a stack of cards, so the dock stays about as wide as\n  before. Use the arrows on the card or tap a layer's tab to switch; worn layers keep their\n  highlighted outline.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.26",
+          "date": "2026-10-12",
+          "notes": "- Layered clothing: torso and legs each have Inner, Mid and Outer clothing slots, so a shirt,\n  waistcoat and jacket (or tights under shorts) can be worn together. Existing clothing becomes the\n  Inner layer.\n- New Socks slot, plus three Extra Wearable slots for anything no other slot fits.\n- The tracker agent and Build Wardrobe use the new slots. If you customized the tracker prompt,\n  reset it to the default to pick them up.",
+          "highlight": true
+        },
+        {
+          "version": "0.1.25",
+          "date": "2026-10-11",
+          "notes": "- With an Admin Secret saved, each image now loads once and is reused, instead of reloading after\n  every change in the dock.\n- An image that failed to load for a reason other than having no image tries again when the dock is\n  reopened, and changing the saved Admin Secret retries every image.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.24",
+          "date": "2026-10-10",
+          "notes": "- Works from other devices and remote access: Quartermaster now sends the Admin Secret saved in\n  Settings → Advanced → Admin Access, fixing \"Invalid or missing X-Admin-Secret header\".\n- Item images, outfit portraits and slot icons also load from other devices.\n- A missing or mismatched Admin Secret now explains how to fix it.",
+          "highlight": true
+        },
+        {
+          "version": "0.1.23",
+          "date": "2026-10-01",
+          "notes": "- The description now says what it does in plain words.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.22",
+          "date": "2026-09-27",
+          "notes": "- Image uploads and outfit saves report their own result when other edits finish at the same time.\n- A completed upload cannot close a newer dialog or show its error in another chat.\n- Late inventory refreshes no longer undo a completed edit or replace a newer refresh.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.21",
+          "date": "2026-09-26",
+          "notes": "- Detached tracker elements wait until mounted before starting subscriptions or changing the active chat.\n- Late image-connection checks and failed mutations no longer overwrite another dialog or chat's state.\n- Failed image deletions preserve the image even when another request finishes at the same time.\n- Closing the active chat clears its old error from the tracker panel.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.20",
+          "date": "2026-09-26",
+          "notes": "- Rebuilding the dock now closes its dialogs and clears their pending sessions.\n- A late wardrobe confirmation cannot replace a newly opened dialog or another chat's view.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.19",
+          "date": "2026-09-26",
+          "notes": "- Available from the official staging Download Agents catalog with Professor Mari's armored\n  Quartermaster cover and installation guidance.\n- Closing the dock also closes its dialogs; an old image-prompt preview cannot replace a later\n  dialog or another chat's preview. Failed inventory exports now report their error.\n- A failed outfit save cannot overwrite an existing outfit's portrait.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.18",
+          "date": "2026-09-19",
+          "notes": "- Fixed the Settings avatar-swap toggle showing a stale value from the previous chat after a\n  failed reload.\n- Fixed a failed image delete permanently hiding an item's picture instead of just the delete.\n- Fixed the Build Wardrobe and Generate Image modals letting a stale, still-running generation\n  overwrite what a later session in the same modal was showing.\n- Fixed the tracker panel briefly reappearing over the toolbar button in a rare mount-reuse case.\n- Corrected the README's stated minimum Engine version to 2.4.6, matching the manifest.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.17",
+          "date": "2026-09-18",
+          "notes": "- Raised the minimum required Engine version to 2.4.6, matching what this has actually been\n  tested against recently.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.16",
+          "date": "2026-09-16",
+          "notes": "- Brief toast notifications now appear when the tracker agent adds, updates, equips, or removes\n  an item -- visible even with the dock closed.\n- Items can now be favorited with a star, which sorts them to the top of the Bag.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.15",
+          "date": "2026-09-15",
+          "notes": "- Fixed the Recent Agent Update box leak for real this time — 0.1.13 and 0.1.14 were both\n  attempted fixes that didn't fully resolve it.\n- Widened the info tooltip box so long macro tokens read on one line.",
+          "highlight": false
+        }
+      ]
+    },
+    "relationship-tracker": {
+      "versions": [
+        {
+          "version": "0.7.3",
+          "date": "2026-10-30",
+          "notes": "- The Relationship Tracker button now opens its relationship web on phones. Close the sheet with its close button, Escape, or a tap outside; focus returns to the button. Changing chats or removing the tracker closes the old sheet.\n- Desktop keeps its existing Trackers drawer and passive preview. Opening the web reads saved relationships without running a model.",
+          "highlight": false
+        },
+        {
+          "version": "0.7.2",
+          "date": "2026-10-23",
+          "notes": "- Korean, Japanese and Chinese now work. A name followed directly by a Korean particle (김민수는) or written without spaces in Japanese (アリスは) or Chinese (张三很信任李四) now counts as naming that character. Before, Update from History and automatic updates rejected these sentences, and Scene-only couldn't tell who was present.\n- A longer card name doesn't count as a shorter one: 김민수 isn't 김민, and アリス isn't リス. Single characters and syllables appear inside ordinary words, so a one-character Chinese or Japanese name still needs a space or punctuation next to it, and a one-syllable Korean name counts only before a particle (준은, but not 준비).\n- When a persona perception is rejected, the message now says which name it expected.",
+          "highlight": true
+        },
+        {
+          "version": "0.7.1",
+          "date": "2026-10-14",
+          "notes": "- When Update from History can't use the model's answer, it now shows the changes the model suggested instead of only an error. Each change uses character names, says in plain words what needs fixing, and can be edited, removed or saved. Relationship changes and persona perceptions are saved separately, and the model's original answer is under Details for bug reports.\n- Fewer \"unknown character alias\" errors: the tracker now tells the model to keep your persona out of character pairs, and a pair it still files with your persona is offered as that character's view of you. The error now names the alias the model used.\n- Update from History no longer fails when the model leaves out an empty list.\n- After saving only persona perceptions, the panel says how many it saved.",
+          "highlight": true
+        },
+        {
+          "version": "0.7.0",
+          "date": "2026-10-13",
+          "notes": "- In Roleplay, Update from History now reads whispers the way the Engine's own agents do, marked private with who they were for. A message that is only a whisper is no longer read as empty.\n- This needs a Marinara Engine that shares whispers with Agents. On older versions, the tracker keeps reading public messages only.",
+          "highlight": true
+        },
+        {
+          "version": "0.6.4",
+          "date": "2026-10-09",
+          "notes": "- Fixed Update from History failing with \"Persona update 1 must contain exactly five values\" when a persona is active. The tracker now tells the model the exact shape of a persona perception, so it stops copying the lock flag into its answer.\n- The same fix helps automatic updates, which were quietly skipping those persona perception changes.\n- If a model still returns the wrong shape, the error now says how many values it sent.",
+          "highlight": true
+        },
+        {
+          "version": "0.6.3",
+          "date": "2026-10-06",
+          "notes": "- In the Tracker Panel, Relationship Tracker now has the same collapsible header as World, Persona and the other trackers instead of its own card, and remembers whether you collapsed it. While it runs, the header shows a small spinner.\n- In the desktop Trackers window, the drawer's own header is used, and Relationship Tracker's button now matches the other trackers' buttons.",
+          "highlight": false
+        },
+        {
+          "version": "0.6.2",
+          "date": "2026-10-02",
+          "notes": "- Fixed \"Invalid or missing X-Admin-Secret header\" when Marinara is opened from another device (LAN, phone, or proxy). The panel now sends the admin secret saved on that device and explains where to save it.\n- Update from History falls back to the default agent connection, then the chat's, when no tracker connection is chosen.\n- Automatic runs keep valid changes when the model omits an empty list or returns one malformed persona entry.\n- Switching persona or removing a card mid-run no longer reports a failed run.\n- Tapping a line label or finishing an automatic update no longer wipes unsaved editor text or closes open sections.\n- The persona no longer covers a lone character or sits under relationship lines, and its arrowheads show.\n- The lock checkbox stays beside its label at Compact width; status colours are readable in the light theme.",
+          "highlight": true
+        },
+        {
+          "version": "0.6.1",
+          "date": "2026-10-01",
+          "notes": "- The description now says what it does in plain words.",
+          "highlight": false
+        },
+        {
+          "version": "0.6.0",
+          "date": "2026-09-26",
+          "notes": "- First staging release, with Professor Mari and Crimson Orc sharing pasta as its catalogue cover. Tracks character-card relationships and each character's one-way perception of the active persona in Roleplay group chats, drawn as a fixed-circle relationship web in the Tracker Panel.\n- Conservative automatic tracking after each completed reply, a bounded Update from History (1-100 messages), manual editing, optional per-line locks, and Resume Automatic.\n- Two prompt-injection modes: All relationships, or Scene-only relationships. Presence lookback (default 15 messages) decides Scene-only eligibility; the automatic tracker's Context Size (default 5) is separate.\n- Touch and pen: press a relationship line to reveal its label and press elsewhere to dismiss it; desktop keeps hover and keyboard-focus labels.\n- Read-only API for other packages: GET /api/relationship-tracker/v1/chats/:chatId/relationships.",
+          "highlight": false
+        }
+      ]
+    },
+    "saucelings": {
+      "versions": [
+        {
+          "version": "0.23.2",
+          "date": "2026-10-30",
+          "notes": "- On a wide screen, an open Background, Caretaker, Looks or New egg panel no longer stretches the stage card beside it.",
+          "highlight": false
+        },
+        {
+          "version": "0.23.1",
+          "date": "2026-10-27",
+          "notes": "- On a wide screen, Background, Caretaker, Looks and New egg open in their own box under the meters and care buttons, instead of across the bottom of the Nook.",
+          "highlight": false
+        },
+        {
+          "version": "0.23.0",
+          "date": "2026-10-27",
+          "notes": "- One new egg a day. Once one has come, the egg button says what time the next one is ready. Eggs found in chat and saucelings brought back from the Menagerie don't count.\n- On a phone, Background scrolls into view when it opens, like Caretaker, Looks and New egg, and Escape closes it.",
+          "highlight": true
+        },
+        {
+          "version": "0.22.3",
+          "date": "2026-10-27",
+          "notes": "- Background: an error belongs to the last thing you tried and clears once something works. The description box waits while a place is suggested, so it never replaces what you typed.\n- Evolve: Keep works while the new looks are still being written; only a choice already sent has to finish.\n- After a repaint, your sauceling no longer drops to a silhouette while its new pictures load.\n- Settings: a number that fails to save goes back to the saved one, and a picture connection that was deleted shows as missing instead of blank.\n- Album: a sauceling brought back from the Menagerie is no longer shown twice.\n- Moving the egg no longer closes a rename or a hand-over you were in the middle of.\n- Painted sheets with two or three touching rows of drawings are read correctly.\n- An egg find that fails (the writing connection does not answer) no longer uses up the day's find.\n- Talking with the caretaker counts toward an evolution offer on the day the egg hatches or after a hand-over.",
+          "highlight": false
+        },
+        {
+          "version": "0.22.2",
+          "date": "2026-10-27",
+          "notes": "- The Nook's \"⋯\" button also holds Caretaker, Looks and New egg. Each opens its own panel under the Nook; close it with ✕ or Escape.\n- About only describes your sauceling: its look, sauce, traits and who found it.\n- The tour card wraps a long caretaker name instead of pushing its buttons off the screen.",
+          "highlight": false
+        },
+        {
+          "version": "0.22.1",
+          "date": "2026-10-27",
+          "notes": "- On the large Home widget, the caretaker no longer towers over the card: both figures are sized to the card's width.\n- Feed, Play, Rest and Cuddle (or Warm, Talk and Listen for an egg) are behind one \"Care\" button in the bottom-right corner. Tap it and the buttons open to its left; tap it again, or press Escape, to put them away. The button glows when a care would help.",
+          "highlight": false
+        },
+        {
+          "version": "0.22.0",
+          "date": "2026-10-27",
+          "notes": "- The Nook's top bar holds one \"⋯\" button: Rename, Background and Tour are inside it. \"Name it\" stays in view until your sauceling has a name.\n- Ask is one line until you open it, under Check in.\n- When your caretaker has offered an evolution, the reason is written beside the Evolve button instead of behind a \"?\".\n- Settings are grouped under Visits, Writing and Pictures, with shorter notes and a narrower column on a wide screen. On a phone, pickers take the full width instead of being cut off.\n- A caretaker with a long name no longer pushes the buttons in About off the edge of a phone screen.",
+          "highlight": true
+        },
+        {
+          "version": "0.21.5",
+          "date": "2026-10-27",
+          "notes": "- On a narrow screen, the number boxes in Settings no longer shrink until the value is cut off.",
+          "highlight": false
+        },
+        {
+          "version": "0.21.4",
+          "date": "2026-10-26",
+          "notes": "- The Journal says how many entries are new since you last looked.\n- A pet whose Journal is empty now says so, instead of saying there is no sauceling.\n- The meters in the Nook jump to their new level when reduced effects or reduced motion is on, instead of sliding.",
+          "highlight": false
+        },
+        {
+          "version": "0.21.3",
+          "date": "2026-10-26",
+          "notes": "- On the Home widgets, a meter that needs care now shows its amber fill, and the waiting badge on a care button has its colour back.",
+          "highlight": false
+        },
+        {
+          "version": "0.21.2",
+          "date": "2026-10-26",
+          "notes": "- The large Nook widget shows the caretaker's latest line under the stage, with the AI label when a model wrote it. The small widget carries the label too.\n- The widgets open from a real button, so a keyboard or screen reader can reach them. A resting care button on the large widget says when it's ready again instead of doing nothing.\n- Errors, the delete confirmations and the AI label follow your Engine theme's colours, and the Journal uses the same AI label as the rest.",
+          "highlight": false
+        },
+        {
+          "version": "0.21.1",
+          "date": "2026-10-26",
+          "notes": "- The Menagerie explains what comes to it, shows a dot on its tab when a character finds an egg, and picks the finder to look after a found egg.\n- Lock stage has a help tip. Replaying the tour on a hatched sauceling starts with a step about it.\n- The Journal groups lines by day; with no sauceling it offers a button to the Nook.\n- The Album says how to paint the first picture and what a keepsake is. Hiding \"Add instructions\" keeps what you typed.\n- Rename is spelled out, the care window setting reads more plainly, and with no characters the Nook says who looks after the egg.\n- Saved backgrounds say they're shared by all your saucelings, and their delete button is easier to tap.",
+          "highlight": false
+        },
+        {
+          "version": "0.21.0",
+          "date": "2026-10-26",
+          "notes": "- Easier first steps. Mari greets you in an empty nook and gives a short tour after your first egg; the Tour button replays it.\n- Tap a meter's name to see what it does. \"Growing paused\" now shows under Hunger, and an egg says how it hatches.\n- A resting care button, and Bring back in the Menagerie, now say why they can't be used yet.\n- About is split into Caretaker, Looks and New egg. Retiring and handing over to another caretaker ask first.\n- Settings keeps the image options together and shows a Saved tick. Errors read as plain sentences, with the details a tap away.\n- The voice offer comes after the egg arrives, and Esc skips it instead of cancelling the egg. Special saucelings fold away until you want them.",
+          "highlight": true
+        },
+        {
+          "version": "0.20.0",
+          "date": "2026-10-25",
+          "notes": "- First beta of Saucelings, a pet that lives in Home → Saucelings and on the Home widget grid.\n- Pick one of your characters to look after an egg. They care for it on their own schedule and talk in their own voice, drawn from their card, and you cover the gaps they miss.\n- How the two of you care for it shapes its temperament. Retire elders to the Menagerie and bring them back whenever you like.\n- With your image connection: pixel-art paintings for the Album, a figure of your caretaker for the Nook, and backgrounds of your own.\n- Characters you chat with may now and then find an egg of a creature they invent. Not every egg is an ordinary one.\n- Install it, restart Marinara Engine when prompted, then open Home → Saucelings.",
+          "highlight": false
+        }
+      ]
+    },
+    "slurp2": {
+      "versions": [
+        {
+          "version": "0.4.30",
+          "date": "2026-11-28",
+          "notes": "- With **Lorebook context** on, Slurp sends images from matching lorebook entries to compatible image connections.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.29",
+          "date": "2026-11-23",
+          "notes": "- Changed: when a Marinara chat with a Creator carries Slurp activity, that Creator stops writing to you first on Slurp while you roleplay. The quiet ends 20 minutes after the last reply in that chat.\n- Fixed: the Slurp activity carried into a Marinara chat no longer lists texts a Creator sent first that you have not answered yet, so the Creator no longer remarks that you ignore their DMs.\n- Added: Backstage > Messaging > \"Pause Creator DMs\". While it is on, no Creator writes to you first.\n- During both pauses, openers, check-ins, recurring updates, partner texts and drama questions are dropped, not saved for later, so nothing arrives in a burst afterwards. Promises, reminders and task updates a Creator owes you wait and arrive after the pause. Replies to your own messages and finished commissions still arrive.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.28",
+          "date": "2026-11-19",
+          "notes": "- Changed: the search fields on the Backstage Creators, Prompts and Continuity pages are now Marinara's own search field. Escape clears the text first, and a button clears it.\n- Needs a Marinara Engine with capability API 1.832 or newer; an older Engine does not load this version.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.27",
+          "date": "2026-11-17",
+          "notes": "- Changed: 23 copied helpers now come from two shared modules, `slp-hash.ts` and `slp-coerce.ts`, with the same output. A new regression freezes the hash values, so stored picks and rotations stay put.\n- Changed: the drama service uses the drama cast's `pairKey`, and earnings call `slurpDayKey` directly. No behaviour changes.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.26",
+          "date": "2026-11-17",
+          "notes": "- Changed: Slurp's switches, checkboxes and loading rings are now the ones Marinara Engine hands to packages (capability API 1.830), so they look and work like the Engine's own. The setting rows keep their name and note.\n- Changed: deleting an audience profile, a fan type, a storyline type or a content pack asks in Marinara's own dialog in place of the browser's.\n- Needs a Marinara Engine with capability API 1.830 or newer; an older Engine does not load this version.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.25",
+          "date": "2026-11-16",
+          "notes": "- Fixed: a hairstyle the card says is \"worn\" a certain way (\"hair worn in a high ponytail\") was read as clothing and left out of the picture.\n- Fixed: with Storylines off, explicit posts and occasions still brought in collab and couple partners from saved pairs and old collabs.\n- Added: Images › \"One person per picture\". Post pictures then show the Creator alone, with no partner, guest or collab partner drawn in.\n- Added: Backstage › Creators › \"Refresh looks from cards\". Slurp drafts each ticked Creator's look again from the card, as a Pulse task. One AI call per Creator.\n- Fixed: switching back to the Slurp tab no longer counts ad impressions again and rotates the ads.\n- Fixed: a fast second toggle in the events list no longer undoes the first one.\n- Fixed: a persona's Stir play can only be undone by that persona, also when no persona is sent.\n- Fixed: a double tap on a Life panel condition adds it once.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.24",
+          "date": "2026-11-16",
+          "notes": "- Fixed: cut-off post checks skip bracketed labels before the JSON object, schedule refresh rejects parsed non-object cards, and a relation denial no longer cancels an affirmed bond in a later clause.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.23",
+          "date": "2026-11-16",
+          "notes": "- Fixed: a post no longer stops in the middle of a sentence when the model runs out of output tokens. Slurp now sees that the answer was cut off and asks the model once more for a shorter post, in place of publishing the cut text.\n- Fixed: a card line that denies a relation, such as \"not established friends\" or \"they aren't friends yet\", no longer makes the two Creators friends.\n- Changed: the Creator settings tab that holds Delete is now called \"Tools & delete\", so you can find it.\n- Fixed: a double tap on \"Resolve\" for a Support ticket writes one line and gets one Creator reply.\n- Fixed: two subscription prices saved at the same time both stay saved.\n- Fixed: one damaged stored row no longer stops a Creator's request list or a scheduled follow-up, and a damaged character card gives a clear error when you refresh a conversation schedule.\n- Fixed: \"Save to Slurp\" from a chat checks that the chat has that character.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.22",
+          "date": "2026-11-13",
+          "notes": "- Fixed: A collab or couple post now shows every partner in its picture. A nude picture no longer gets clothes from the Creator's card, the Stage appearance or a saved look. \"Completely naked\" counts as no clothes. (#2274)\n- Changed: A joint post draws its partners in only at a clothed level; a nude or explicit picture still needs the spice consent check. A viewpoint the written scene names now wins over the weighted camera pick. A rewritten prompt that kept a viewpoint phrase is not given a second one. The image connection's own instructions now win on style and format; Slurp keeps who is in the picture, nude or clothed, and the outfit.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.21",
+          "date": "2026-11-12",
+          "notes": "- Added: Backstage > World clock. Slurp now has its own date. You can skip it forward by whole days, and you can go back only by restoring a checkpoint. A skip changes the date and nothing else: no posts, messages, events, stipends, income or cleanups are made for the days you skipped, and queued replies keep the wait they had left. Slurp saves a checkpoint before every skip and keeps the newest five by default. Manual checkpoints are never deleted. A restore saves a safety checkpoint first, brings back the data, settings, pictures and world date, keeps Slurp paused if it was paused, and puts the old state back if anything fails.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.20",
+          "date": "2026-11-11",
+          "notes": "- Changed: Slurp reads characters and character groups through Marinara Engine instead of a bundled copy of its storage, so a later change to how the Engine stores characters can't leave them blank. Refreshing a Creator's conversation schedule saves only the schedule keys, so a card edit made at the same time is kept. Needs a Marinara Engine with capability API 1.819 or newer. (#2242)",
+          "highlight": false
+        },
+        {
+          "version": "0.4.19",
+          "date": "2026-11-10",
+          "notes": "- Important: please install this update before your next Marinara Engine update. That Engine update stores personas in a new format, and older Slurp versions read every persona there as blank: no name, description, appearance or About Me in feeds, profiles, messages and pictures. Slurp now reads personas through Marinara Engine, which reads both formats. Your personas and chats stay as they are. (#2230)",
+          "highlight": true
+        },
+        {
+          "version": "0.4.18",
+          "date": "2026-11-05",
+          "notes": "- Added: Backstage > Live shows has a Tip goals group. \"Goal size\" makes the room's goals and menu prices smaller or bigger. \"Own goals\" sets up to three goals for one Creator: an amount and what happens. They replace the made goals in that Creator's next shows, and the Creator acts out the text when the room hits the goal. Viewers cannot tip for an own goal's reward directly.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.17",
+          "date": "2026-11-02",
+          "notes": "- Fixed: refreshing a Creator's conversation schedule read only the card description and personality. An Engine card split (Engine #8543) moves scenario and backstory into their own fields, so the schedule lost them. It now reads description, scenario and backstory (top-level or `extensions.backstory`). The canon reading, picture look and flavour brief already read the split fields.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.16",
+          "date": "2026-11-02",
+          "notes": "- Fixed: Pulse kept a made first post as \"Creating first post… running\" for a day. The server reports a made first post as `generated`, and Pulse now counts that as done.\n- Fixed: a second Creator in a picture lost their reference picture when the posting Creator had none of their own (no linked card, or no picture). Their picture now goes along when avatar references are on and the provider takes them.\n- Fixed: Professor Mari's page asked for attention whenever the Engine updated her built-in card, and the player could not act on it. Her page now follows her card without a \"card changed\" or appearance review flag.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.15",
+          "date": "2026-11-01",
+          "notes": "- Slurp can tell Long-Term Memory what is true about your Creators, so chats know it too. A new \"Tell Long-Term Memory about your Creators\" switch in Backstage (Engine link) is off by default. From then on, facts you write or promote, couples and friendships between Creators, and how storylines end become memories. Nothing from fans or DM threads is sent. Turning it on asks whether to turn on Long-Term Memory's \"Other Agents can add memories\" when that is off.\n- Slurp's own facts no longer come back to Creators as memories, so they are not told twice.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.14",
+          "date": "2026-10-31",
+          "notes": "- Fixed: nude and explicit pictures showed everyday clothes. A post at the nudity or explicit level (after access and intent) now picks only intimate wardrobe looks (lingerie, swimwear, a towel, nude and similar by name, summary, description or tag), never falls back to an everyday look, and the writer may return no look.\n- At those levels the writer is told the outfit is nothing or only what the scene needs, the Creator's usual wardrobe note is not a fallback, and an outfit of \"nothing\" adds no `Wearing` line to the picture prompt. Clothed and suggestive posts are unchanged.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.13",
+          "date": "2026-10-31",
+          "notes": "- Wardrobe looks can be exported and imported as JSON. Export the whole wardrobe or a single look, and import a file back into the same review list as the AI import. No model call is needed, and {{random}} in a description stays as written.\n- Rewritten commission requests keep up to 1000 characters instead of being cut off at 400.\n- A scene's setting, action and visual direction may be up to 1500 characters, so a long visual direction no longer fails \"Post now\" on a collab.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.12",
+          "date": "2026-10-30",
+          "notes": "- Wardrobe import finds looks again. It accepts untidy model replies (other list names, extra fields, long summaries, tags as one line) and has room for long replies and thinking models.\n- The \"Legacy wardrobe note\" source says \"(empty)\" when the Creator has no old note, so it is clear why you cannot pick it.\n- Long-Term Memory no longer turns people from your chats into collabs. Creators keep those people out of posts and DMs unless the brief names them, and new installs recall only the relevant memories.",
+          "highlight": false
+        },
+        {
+          "version": "0.4.11",
+          "date": "2026-10-29",
+          "notes": "- Backstage (Engine link) no longer says Long-Term Memory isn't sharing after its \"Other Agents can read memories\" switch is turned on. The line clears at once after Slurp's offer, and the next time the panel loads after Long-Term Memory's offer or Memory Settings.",
+          "highlight": false
+        }
+      ]
+    },
+    "story-writer": {
+      "versions": [
+        {
+          "version": "0.7.0",
+          "date": "2026-11-26",
+          "notes": "- Illustrate can use your own image tags and your characters' pictures. Once you pick an image connection, Writing has a Picture prompt prefix that goes at the start of every picture prompt (your artist or quality tags, say), shown in the prompt review, and a Negative prompt prefix that goes before the negative prompt. With Use character pictures as references on, as it is by default, each picture goes with the avatars of the story's characters and personas that its prompt names, up to four, so a connection that takes reference pictures, such as NovelAI with Precise Reference, keeps their looks. A picture that names nobody sends none. Stories you already have start with empty prefixes and references on.",
+          "highlight": true
+        },
+        {
+          "version": "0.6.0",
+          "date": "2026-11-25",
+          "notes": "- **Illustrate** paints a picture of a passage. Click in a paragraph or select some text and press the picture button: the story's model writes a prompt from the passage and your cast's looks, and the image connection you pick under **Writing → Image connection** paints it. Until you pick one, Illustrate sends nothing. If the Engine shows you media prompts before sending, you can change the prompt first. The picture sits beside its paragraph with the text wrapping around it, full width on a phone, and beside the column in Document. Writing, Continue and Rewrite keep it. **Illustrate again** paints a new one in its place and keeps the old one in the Global Gallery; **Remove** also deletes it from the gallery unless something else uses it. On a phone, the picture button waits for an image connection. Markdown downloads include the pictures.",
+          "highlight": true
+        },
+        {
+          "version": "0.5.0",
+          "date": "2026-11-25",
+          "notes": "- **Chapter length** has a new choice, **Off (I decide)**, for steering the story a passage at a time. One **Generate** button replaces **Write next chapter** and **Continue**: it continues the chapter you are on, from where its text ends, and quick replies write into that chapter too. The model gets no chapter length, never starts a chapter, and ends one only when you ask it to. You start the next chapter yourself on the blank page after the last one. Your author's note decides how much each Generate writes. Every other chapter length works as before.",
+          "highlight": true
+        },
+        {
+          "version": "0.4.0",
+          "date": "2026-11-17",
+          "notes": "- **Redo** appears next to **Rewrite the last chapter** after the model writes something. It takes back only what the model just wrote and writes it again with the same instruction, so you no longer have to select and delete a refusal or a cut-off answer by hand. It works after **Write**, **Continue**, a quick reply and **Rewrite**. If **Clear after the next chapter** emptied your author's note, Redo puts it back. Story Writer asks first. If you change that chapter or its summary, the button goes away and your changes are kept.",
+          "highlight": true
+        },
+        {
+          "version": "0.3.0",
+          "date": "2026-11-17",
+          "notes": "- A third theme, **Document**: no pages, just your chapters one under another in a column you scroll, with a line between chapters. You can select text across what used to be a page break, and on a phone you read by scrolling. The chapter bar reads \"Chapter 2 of 5\", and its buttons move from chapter to chapter.\n- **Author tools → Peek at the prompt** shows what **Write** would send next: every message, the model and the token limit. It writes nothing.\n- The sticky note can be hidden, with the hide button on the open note or **Appearance → Show the author's note**. A hidden note is still sent with every chapter, and on smaller screens the book takes its place.\n- Characters, personas and lorebooks you add or change elsewhere in Marinara Engine now show up in **Cast & world** while Story Writer is open.",
+          "highlight": true
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-11-07",
+          "notes": "- Quick replies: save instructions such as \"More dialogue\" or \"Slow down\" as buttons next to Write. Click one to write the next chapter (or continue a draft) with that instruction instead of your continue message. Add and edit them under **Quick replies** in the sidebar; **Show quick replies** hides the row. Every story shares the same list.\n- A quick reply's words also pick lorebook entries, like the author's note's do.\n- The chapter bar (\"Chapter 2 · Page 5 of 18\") moved above the book and got smaller, so the book itself is bigger.\n- Rewriting the last chapter now sends the request it was written from: the quick reply, or your continue message as it was then, even if you have changed it since. A chapter written from a quick reply keeps that instruction; to steer a rewrite, change the author's note.",
+          "highlight": true
+        },
+        {
+          "version": "0.1.1",
+          "date": "2026-10-26",
+          "notes": "- On a phone turned sideways, the closed settings drawer now hides completely behind its arrow, and the book no longer loses extra room beside the camera.",
+          "highlight": false
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-10-25",
+          "notes": "- New Home tab: Story Writer, a co-writing book where the model writes your story chapter by chapter.\n- Pick a connection, characters, personas and lorebooks, describe the story, and press Write. The chapter streams onto the page.\n- Read it as an open book or an e-book, light or dark, with your own font, color and size. A portrait phone shows one page.\n- Click anywhere to edit, or start a chapter yourself and let the model continue it.\n- A sticky author's note tells the model what you want next, placed at a depth like Roleplay's Author's Notes.\n- Author tools: chapter summaries for long stories, a timeline the model follows (it can fill it in for you), and a target story length.\n- Every story saves itself: start new ones, come back to old ones any time, and download them as Markdown or plain text.\n- Change the prompt, banned phrases and continue message.",
+          "highlight": false
+        }
+      ]
+    },
+    "wordle": {
+      "versions": [
+        {
+          "version": "1.1.1",
+          "date": "2026-11-19",
+          "notes": "- Changed: \"End game\" asks in Marinara's own dialog in place of the browser's.",
+          "highlight": false
+        },
+        {
+          "version": "1.1.0",
+          "date": "2026-11-15",
+          "notes": "- With the chat's Wordle switch on in Chat Settings, a character can start today's Wordle by asking you to play. The game is set up like one from /wordle: this chat's word of the day, everyone's streak, and only the characters who haven't played yet. Nothing starts if you've already had your go today.\n- Characters' guesses no longer each post a chat line, so a full table doesn't flood the chat while it races. Needs Marinara Engine with Capability API 1.827; older versions behave as before.\n- Fixed: the setup screen lists characters by name again on Marinara Engine versions that load the character list one page at a time.",
+          "highlight": true
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-11-14",
+          "notes": "- New Conversation game: a daily Wordle for you and up to seven characters, from /wordle or the games picker.\n- Each chat has its own word of the day, and the day rolls over at your local midnight.\n- Everyone guesses the same word on their own board, one guess per turn. The table sees each player's colors but not their letters until the game is over, and the fewest guesses wins.\n- Each seat gets one go a day. Today's results and daily streaks are kept per chat, and characters can talk about how their own game went.",
+          "highlight": false
+        }
+      ]
+    },
+    "world-state": {
+      "versions": [
+        {
+          "version": "1.1.0",
+          "date": "2026-09-14",
+          "notes": "- On compatible Engines, report only changed or removed tracker values while preserving unchanged state and locked rows. Older Engines retain the full-output format.",
+          "highlight": false
+        }
+      ]
+    }
+  }
+}

@@ -1,3 +1,7 @@
+## 1.27.8 — 2026-12-17
+
+- A story beat that ends on a choice placed one line past its last line is accepted, with the choice after the last line, instead of failing. The fix is in the choice check Gacha Forge shares with Otome Hearth.
+
 ## 1.27.7 — 2026-11-17
 
 - Pictures paint, and the Engine's connections, characters and lorebooks load, when Marinara was installed with its Android app. The Engine there refused Gacha Forge's own requests with "401: Android local authentication required". They now carry the app's local secret, as the `mari` command's do, and only to the Engine on the same device.

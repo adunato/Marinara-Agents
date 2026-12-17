@@ -10,7 +10,7 @@
   },
   "id": "gacha-forge",
   "name": "Gacha Forge",
-  "version": "1.27.7",
+  "version": "1.27.8",
   "description": "A complete gacha game mode. Describe a world and Gacha Forge builds the rest: banners to pull on, a cast the model writes and paints for you, story chapters told by a visual-novel narrator, and the battles, gear and events that grow around them. Install it, restart Marinara Engine when prompted, then open Home → Gacha Forge.",
   "engine": {
     "min": "2.5.1",
@@ -774,8 +774,8 @@
     },
     {
       "path": "server.mjs",
-      "sha256": "4af4e04f5cee8d1466cd8896a37611b9445e2682eff363e2254c15b158f6d7f0",
-      "bytes": 1040637
+      "sha256": "6be9adad52edab5e9b686b0074b2b2ad5429c1fe95b707e3fea343b3f10ec19c",
+      "bytes": 1040818
     },
     {
       "path": "skill-aoe_damage-dark.webp",
