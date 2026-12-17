@@ -6563,7 +6563,7 @@ export const LOOK_SIZE = { width: 832, height: 1216 } as const;
 export const SCENE_SIZE = { width: 768, height: 1344 } as const;
 
 const LOOK_POSE = "full body, standing, neutral pose";
-export const LOOK_FRAMING = `${LOOK_POSE}, plain flat mid-grey background`;
+export const LOOK_FRAMING = `${LOOK_POSE}, standing in a softly lit room, daylight from a window, background slightly out of focus`;
 
 /**
  * The Engine's sprite mattes (sprite-background.service.ts selectSpriteChromaMatte): the one whose colour the look
@@ -6604,11 +6604,9 @@ export function lookMatte(outfit: string, identity = ""): string {
   return best.name;
 }
 
-/** A generated look on its selected chroma matte; callers can retain legacy mid-grey framing by omitting matte. */
-export function lookFraming(input: Pick<LookInput, "identityLine" | "outfitLine" | "matte">): string {
-  if (!input.matte) return LOOK_FRAMING;
-  const matte = lookMatte(input.outfitLine, input.identityLine);
-  return `${LOOK_POSE}, plain flat solid ${matte} background`;
+/** Every look is painted in the same softly lit room; the `matte` flag remains for its existing callers. */
+export function lookFraming(_input: Pick<LookInput, "identityLine" | "outfitLine" | "matte">): string {
+  return LOOK_FRAMING;
 }
 
 /** Headwear an outfit line can name. */
@@ -6633,6 +6631,8 @@ function lookReferenceNote(input: Pick<LookInput, "name" | "outfitLine" | "style
 /** What would spoil a matte's key: kept out through the negative prompt. */
 const MATTE_NEGATIVE = "cast shadow, floor shadow, gradient background, colour spill";
 const LOOK_NEGATIVE =
+  "text, captions, logos, watermarks, borders, UI, collage layouts, duplicate faces, extra people, cropped-off heads, cropped feet";
+const FIGURINE_NEGATIVE =
   "text, captions, logos, watermarks, borders, UI, collage layouts, duplicate faces, extra people, cropped-off heads, cropped feet, busy background, scenery";
 /** Kept on every image, whatever the settings or the player's edits. */
 const ADULT_NEGATIVE = "child, childlike, minor, underage, school uniform";
@@ -6691,7 +6691,7 @@ export interface LookInput {
   presentation: Presentation;
   world: Pick<World, "content" | "images">;
   style: StyleProfile;
-  /** A generated look, painted on a chroma matte for its cut-out (lookFraming). */
+  /** Existing look-paint callers retain this flag while lookFraming keeps all looks in a real setting. */
   matte?: boolean;
 }
 
@@ -6762,7 +6762,7 @@ export function lookPrompt(input: LookInput, edited: Partial<ImagePrompt> = {}):
   const bareHead = input.outfitLine.trim() && !HEADWEAR.test(input.outfitLine) ? REFERENCE_HEADWEAR_NEGATIVE : "";
   const negativePrompt = edited.negativePrompt?.trim()
     ? withTags(edited.negativePrompt, negative)
-    : mergeTags(LOOK_NEGATIVE, input.matte ? MATTE_NEGATIVE : "", bareHead, negative, style.negativeTags);
+    : mergeTags(LOOK_NEGATIVE, bareHead, negative, style.negativeTags);
   return { prompt: adultsOnly(world, prompt), negativePrompt };
 }
 
@@ -7180,7 +7180,7 @@ export function kittenPrompt(input: Omit<LookInput, "matte">, edited: Partial<Im
 /** A figurine as a product shot of one small figure; the matte and the pose stay plain for the cut-out. */
 export const FIGURINE_FRAMING =
   "collectible PVC figurine, small scale figure, stylised chibi proportions, full figure, standing on a round display base, product photo lighting";
-const FIGURINE_NEGATIVE = "display case, packaging box, price tag, multiple figures, cropped base";
+const FIGURINE_PRODUCT_NEGATIVE = "display case, packaging box, price tag, multiple figures, cropped base";
 
 /**
  * A love interest's Shop figurine: the style, who they are, then the outfit they wear now, the figurine framing on the
@@ -7213,7 +7213,13 @@ export function figurinePrompt(input: Omit<LookInput, "matte">, edited: Partial<
       ]
         .filter(Boolean)
         .join(", "),
-      negativePrompt: mergeTags(LOOK_NEGATIVE, FIGURINE_NEGATIVE, MATTE_NEGATIVE, negative, style.negativeTags),
+      negativePrompt: mergeTags(
+        FIGURINE_NEGATIVE,
+        FIGURINE_PRODUCT_NEGATIVE,
+        MATTE_NEGATIVE,
+        negative,
+        style.negativeTags,
+      ),
     }),
     required,
     negative,

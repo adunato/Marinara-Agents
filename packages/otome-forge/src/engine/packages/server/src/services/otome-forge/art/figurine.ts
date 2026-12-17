@@ -67,7 +67,7 @@ export function queueFigurineCutouts(deps: FigurineDeps, runId: string, units: U
   return Promise.all(
     units.map((unit) =>
       unit.figurine?.state === "ready" && unit.figurine.url
-        ? queueCutouts(deps, runId, unit, [unit.figurine.url])
+        ? queueCutouts(deps, runId, unit, [unit.figurine.url], { matteUrls: [unit.figurine.url] })
         : unit,
     ),
   );

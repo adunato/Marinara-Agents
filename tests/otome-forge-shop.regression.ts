@@ -696,6 +696,8 @@ test("the figurine prompt is a clothed collectible figure on a chroma matte, wha
     `tall man, cyan hair, red eyes, black greatcoat, ${FIGURINE_FRAMING}, plain flat solid chroma green #00FF00 background, safe for work, fully clothed, adult man`,
   );
   assert.match(sfw.negativePrompt, /nudity, nsfw, sexual content/);
+  assert.match(sfw.negativePrompt, /busy background, scenery/, "figurines retain their matte background exclusions");
+  assert.match(sfw.negativePrompt, /cast shadow, floor shadow, gradient background, colour spill/);
   const explicit = figurinePrompt({
     ...input,
     world: { content: { ...defaultContent(), heat: "explicit" }, images: { ...images, rating: "explicit" } },

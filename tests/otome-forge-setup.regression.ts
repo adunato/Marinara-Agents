@@ -594,7 +594,7 @@ test("paint steps wait for consent, paint once, and a failed paint is repainted 
   assert.deepEqual(t.paid[1].unit, { kind: "character", personaId: "persona-ines" });
   assert.match(
     t.paid[1].prompt,
-    /full body, standing, neutral pose, plain flat solid chroma green #00FF00 background.*safe for work/,
+    /full body, standing, neutral pose, standing in a softly lit room, daylight from a window, background slightly out of focus.*safe for work/,
   );
   assert.doesNotMatch(t.paid[1].prompt, /dark curls|brown skin|ink-stained fingers|travel coat/);
   assert.match(t.paid[1].prompt, /adult person/);

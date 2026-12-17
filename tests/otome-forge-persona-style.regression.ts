@@ -90,7 +90,7 @@ test("the persona's whole description and the player's writing style reach the s
   assert.ok(care.includes(`Who they are (their persona): ${LONG}`));
 });
 
-test("a look's clothes choose its matte, so a plum cardigan is never keyed on magenta (2026-11-17)", () => {
+test("flat-matte art keeps choosing the least-named chroma colour (2026-11-17)", () => {
   // The maintainer's pinafore look: a plum cardigan and green tights border the backdrop, the blue is her eyes.
   const outfit = "ochre corduroy pinafore dress, plum knit cardigan, dark green wool tights";
   assert.equal(lookMatte(outfit, "pale skin, blue eyes, shoulder-length blonde hair"), "chroma cyan #00FFFF");
@@ -103,6 +103,12 @@ test("a look keeps only its likeness from the reference, never the reference's h
   const plain = { styleText: "anime style", positiveTags: "", negativeTags: "" };
   const mari = { name: "Mari", identityLine: "blue eyes, blonde hair", presentation: "woman" as const, world };
   const look = lookPrompt({ ...mari, outfitLine: "plum knit cardigan, ochre pinafore", style: plain, matte: true });
+  assert.match(look.prompt, /standing in a softly lit room, daylight from a window, background slightly out of focus/);
+  assert.doesNotMatch(look.prompt, /plain flat|chroma|mid-grey/);
+  assert.doesNotMatch(
+    look.negativePrompt,
+    /cast shadow|floor shadow|gradient background|colour spill|busy background|scenery/,
+  );
   assert.match(
     look.prompt,
     /\. If a reference picture of Mari is attached, use it only for Mari's face, hair and build: Mari wears only the outfit written here, never the clothes, hood, hat or accessories in that picture/,
@@ -118,6 +124,8 @@ test("a look keeps only its likeness from the reference, never the reference's h
   assert.doesNotMatch(tagged.prompt, /reference picture/, "a tag prompt gets no sentence");
   assert.match(tagged.negativePrompt, /hood up/);
   const base = lookPrompt({ ...mari, outfitLine: "", style: plain });
+  assert.match(base.prompt, /standing in a softly lit room, daylight from a window, background slightly out of focus/);
+  assert.doesNotMatch(base.negativePrompt, /busy background|scenery/);
   assert.doesNotMatch(base.prompt, /reference picture/, "a look with no outfit written keeps the reference's clothes");
   assert.doesNotMatch(base.negativePrompt, /hood up/);
 });

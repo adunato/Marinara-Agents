@@ -1,5 +1,9 @@
 # Otome Hearth release notes
 
+## 0.49.6 — 2026-12-17
+
+- Character looks now paint in a softly lit room instead of on a flat backdrop, so faces and clothing retain their detail. Otome Hearth removes the room with Marinara's AI background remover; if it is unavailable, the original look stays visible instead of a colour-keyed cut-out. Stickers, kittens and Shop figurines keep their flat mattes.
+
 ## 0.49.5 — 2026-12-17
 
 - A scene no longer fails with "The model's reply wasn't in the expected format" when the model keeps writing the scene after its last choice but puts those lines in the list of choices. Each stray line used to count as a choice, so a scene with one real choice was refused for having six. Those lines are now read as the end of the scene.

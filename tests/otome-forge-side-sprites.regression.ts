@@ -332,7 +332,10 @@ test("someone qualifies in a second chapter: one look call, logged, with the con
   assert.equal(paint!.request.width, LOOK_SIZE.width);
   assert.deepEqual(paint!.request.unit, { kind: "character" }, "nobody's likeness: she has no card");
   assert.match(paint!.request.prompt, /white hair with black streaks/u);
-  assert.match(paint!.request.prompt, /full body, standing, neutral pose, plain flat solid chroma/u);
+  assert.match(
+    paint!.request.prompt,
+    /full body, standing, neutral pose, standing in a softly lit room, daylight from a window, background slightly out of focus/u,
+  );
   assert.match(paint!.request.prompt, /adult woman/u);
   assert.deepEqual(t.cuts, [person.art!.url], "cut out for free");
 

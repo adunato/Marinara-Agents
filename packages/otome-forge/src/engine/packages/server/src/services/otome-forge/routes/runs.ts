@@ -479,22 +479,36 @@ export const registerRunRoutes: RegisterRoutes = (router, deps) => {
       // Each image he stands on stage in, and each painted sticker (#2044), is cut out of its backdrop in the
       // background, once (free: the Engine's sprite cleanup); the view shows the cut-out from the read after it is ready.
       const units = await Promise.all(
-        run.units.map((unit) =>
-          queueCutouts(deps, runId, unit, [...stageArtUrls(run.world, unit), ...stickerArtUrls(run, unit.id)]),
-        ),
+        run.units.map((unit) => {
+          const stickers = stickerArtUrls(run, unit.id);
+          return queueCutouts(deps, runId, unit, [...stageArtUrls(run.world, unit), ...stickers], {
+            matteUrls: stickers,
+          });
+        }),
       );
       // #2475: her friends' looks and faces too, so no view shows a friend on the painted matte; #2477: and stickers.
       const friends = await Promise.all(
-        (run.friends ?? []).map((unit) =>
-          queueCutouts(deps, runId, unit, [...stageArtUrls(run.world, unit), ...stickerArtUrls(run, unit.id)]),
-        ),
+        (run.friends ?? []).map((unit) => {
+          const stickers = stickerArtUrls(run, unit.id);
+          return queueCutouts(deps, runId, unit, [...stageArtUrls(run.world, unit), ...stickers], {
+            matteUrls: stickers,
+          });
+        }),
       );
-      const queuedPlayer = await queueCutouts(deps, runId, { id: "player", cutouts: run.player.cutouts ?? {} }, [
-        ...[run.player.portrait, run.player.outfits.find((outfit) => outfit.id === run.player.wornOutfit)?.url].filter(
-          (url): url is string => !!url,
-        ),
-        ...stickerArtUrls(run, PLAYER_STICKER_OWNER),
-      ]);
+      const playerStickers = stickerArtUrls(run, PLAYER_STICKER_OWNER);
+      const queuedPlayer = await queueCutouts(
+        deps,
+        runId,
+        { id: "player", cutouts: run.player.cutouts ?? {} },
+        [
+          ...[
+            run.player.portrait,
+            run.player.outfits.find((outfit) => outfit.id === run.player.wornOutfit)?.url,
+          ].filter((url): url is string => !!url),
+          ...playerStickers,
+        ],
+        { matteUrls: playerStickers },
+      );
       const player = { ...run.player, cutouts: queuedPlayer.cutouts };
       const shown = { ...run, units, player, friends };
       // #2044: every read designs the sets and paints the stickers owed so far (a level reached since, or the levels a

@@ -716,6 +716,12 @@
     "otome-forge": {
       "versions": [
         {
+          "version": "0.49.6",
+          "date": "2026-12-17",
+          "notes": "- Character looks now paint in a softly lit room instead of on a flat backdrop, so faces and clothing retain their detail. Otome Hearth removes the room with Marinara's AI background remover; if it is unavailable, the original look stays visible instead of a colour-keyed cut-out. Stickers, kittens and Shop figurines keep their flat mattes.",
+          "highlight": false
+        },
+        {
           "version": "0.49.5",
           "date": "2026-12-17",
           "notes": "- A scene no longer fails with \"The model's reply wasn't in the expected format\" when the model keeps writing the scene after its last choice but puts those lines in the list of choices. Each stray line used to count as a choice, so a scene with one real choice was refused for having six. Those lines are now read as the end of the scene.",
@@ -827,12 +833,6 @@
           "version": "0.42.0",
           "date": "2026-11-23",
           "notes": "- Once in every arc, the middle chapter's last scene ends on a riddle, a small mystery or a suspect to name. Tap **Answer…** and type one word. Capitals, accents and punctuation don't matter, so \"nozka\" counts for \"nóżka\". The next chapter plays out what follows from a right or a wrong answer.",
-          "highlight": true
-        },
-        {
-          "version": "0.41.0",
-          "date": "2026-11-23",
-          "notes": "- An arc can take you far from where the story began, to another city or land of its world. Its goal is an event, an adventure, a problem or a mystery of its own, solved in its last chapter, and love interests still reveal the central mystery arc by arc.\n- At any Heat, a love interest's affection brings scenes of tension at first and, past level 10, smaller intimate scenes too, such as a massage or a bath together.\n- Memories, Moments, first-wear and figurine scenes are side stories set between main chapters. The next main chapter carries on from the previous one, not from them; only a bond story is picked up from.\n- Dialogue and narration read more naturally: conversations run like real ones, and your protagonist may be silly or wrong. Sentence patterns such as \"not X, but Y\" are banned in narration only.",
           "highlight": true
         }
       ]

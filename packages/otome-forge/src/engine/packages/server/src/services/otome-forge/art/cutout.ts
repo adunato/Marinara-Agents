@@ -1,9 +1,9 @@
 // ──────────────────────────────────────────────
 // Otome Forge: Home cut-outs (plan M3 "Cut-outs", §1.8)
 // ──────────────────────────────────────────────
-// A look is painted full body on a chroma backdrop, so Home can lift him out of it: cutOut(url) reads the image
-// over loopback, sends it to the Engine's POST /api/sprites/cleanup (the repaired built-in matte when advertised,
-// legacy auto otherwise), and keeps the result in the Global Gallery. The record lives on the unit or player,
+// A look is painted full body in a real setting, so Home uses the Engine's AI background remover to lift them out:
+// cutOut(url) reads the image over loopback, sends it to POST /api/sprites/cleanup and keeps the result in the Global
+// Gallery. The record lives on the unit or player,
 // `unit.cutouts[url]`, with the paint record's states:
 //   none      the next Home read queues it (his worn look and its ready faces, lazily)
 //   pending   saved before cleanup; an existing derivative remains visible until the replacement succeeds
@@ -34,11 +34,13 @@ export const CUTOUT_STRENGTH = 35;
 export const CUTOUT_TIMEOUT_MS = 120_000;
 const ERROR_MAX = 300;
 
+export type CutoutEngine = "backgroundremover" | "builtin";
+
 export interface CutoutClient {
   /** Optional on older hosts and test clients: only an advertised newer revision invalidates a cached derivative. */
   cleanupRevision?(): Promise<number | undefined>;
   /** The Engine-served image at `url` cut out of its background and saved to the gallery. Throws; never retries. */
-  cutOut(url: string): Promise<PaintedImage & { cleanupRevision?: number }>;
+  cutOut(url: string, engine?: CutoutEngine): Promise<PaintedImage & { cleanupRevision?: number }>;
   deleteGalleryImage(id: string): Promise<boolean>;
 }
 
@@ -91,12 +93,18 @@ export function createCutoutClient({
       }
       return revision.catch(() => undefined);
     },
-    async cutOut(url) {
+    async cutOut(url, requestedEngine = "backgroundremover") {
       if (!url.startsWith("/")) throw new Error("only an image the Engine serves can be cut out");
       const availableRevision = await this.cleanupRevision?.();
-      // Our generated looks have a controlled flat matte. Use its preservation repair instead of AI segmentation,
-      // but only after the host advertises it; older hosts retain their existing cleanup behavior.
-      const engine = availableRevision !== undefined && availableRevision >= 2 ? "builtin" : "auto";
+      // Real-setting looks must use AI segmentation, while flat-matte art retains the host's built-in/legacy-auto path.
+      if (requestedEngine === "backgroundremover" && (availableRevision === undefined || availableRevision < 2))
+        throw new Error("AI background remover is unavailable");
+      const engine =
+        requestedEngine === "backgroundremover"
+          ? "backgroundremover"
+          : availableRevision !== undefined && availableRevision >= 2
+            ? "builtin"
+            : "auto";
       const source = await fetchImpl(`${baseUrl}${url}`, { signal: timeout() });
       const mime = (source.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
       if (!source.ok || !SOURCE_TYPES.has(mime)) throw new Error(`could not read ${url.slice(0, 80)}`);
@@ -132,8 +140,7 @@ export function createCutoutClient({
       const id = typeof saved?.id === "string" ? saved.id : "";
       const savedUrl = typeof saved?.url === "string" ? saved.url : "";
       if (!id || !savedUrl) throw new Error("gallery upload returned no image");
-      // The response advertises the host's revision even when auto used AI segmentation.
-      const cleanupRevision = engine === "builtin" ? readRevision(cleaned?.cleanupRevision) : undefined;
+      const cleanupRevision = engine === "auto" ? undefined : readRevision(cleaned?.cleanupRevision);
       return { id, url: savedUrl, ...(cleanupRevision ? { cleanupRevision } : {}) };
     },
 
@@ -265,7 +272,14 @@ async function save(
 const needsCutout = (current: Cutout | undefined, revision: number | undefined) =>
   !current || (revision !== undefined && (current.cleanupRevision ?? 0) < revision);
 
-async function cutOne(deps: CutoutDeps, runId: string, li: CutoutOwner, url: string, revision?: number): Promise<void> {
+async function cutOne(
+  deps: CutoutDeps,
+  runId: string,
+  li: CutoutOwner,
+  url: string,
+  revision: number | undefined,
+  engine: CutoutEngine,
+): Promise<void> {
   // Claimed in the document first: a record already there (another request's, or one left by a restart) wins.
   const at = new Date().toISOString();
   let previous: Cutout | undefined;
@@ -285,7 +299,7 @@ async function cutOne(deps: CutoutDeps, runId: string, li: CutoutOwner, url: str
   const client = clientOf(deps);
   let image: PaintedImage & { cleanupRevision?: number };
   try {
-    image = await client.cutOut(url);
+    image = await client.cutOut(url, engine);
   } catch (error) {
     const message = (error instanceof Error ? error.message : String(error)).slice(0, ERROR_MAX);
     deps.runtime.logger.warn("[otome-forge] a cut-out failed; keeping the previous image when available: %s", message);
@@ -323,14 +337,15 @@ async function cutOne(deps: CutoutDeps, runId: string, li: CutoutOwner, url: str
 /**
  * Reads the host's cached cleanup revision, then queues missing or obsolete derivatives, one at a time. Returns a
  * view of the unit with queued cut-outs pending so Home and the reader poll until their replacement is saved.
- * `later` (a view's lists) queues them behind everything else and keeps them out of cutoutsPending.
+ * `later` (a view's lists) queues them behind everything else and keeps them out of cutoutsPending. `matteUrls`
+ * retain built-in cleanup for flat-matte art; all other URLs are real-setting looks and require AI removal.
  */
 export async function queueCutouts<T extends Pick<Unit, "id" | "cutouts">>(
   deps: CutoutDeps,
   runId: string,
   unit: T,
   urls: string[],
-  { later = false }: { later?: boolean } = {},
+  { later = false, matteUrls = [] }: { later?: boolean; matteUrls?: readonly string[] } = {},
 ): Promise<T> {
   if (!urls.some(Boolean)) return unit;
   const revision = await clientOf(deps).cleanupRevision?.();
@@ -347,7 +362,7 @@ export async function queueCutouts<T extends Pick<Unit, "id" | "cutouts">>(
     refreshAttempts.add(refreshKey);
     live.add(key);
     const job = () =>
-      cutOne(deps, runId, unit.id, url, revision)
+      cutOne(deps, runId, unit.id, url, revision, matteUrls.includes(url) ? "builtin" : "backgroundremover")
         .catch((error: unknown) => deps.runtime.logger.error(error, "Otome Hearth could not save a cut-out"))
         .finally(() => {
           live.delete(key);

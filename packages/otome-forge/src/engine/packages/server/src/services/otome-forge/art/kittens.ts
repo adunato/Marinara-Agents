@@ -249,8 +249,14 @@ export async function queueKittenCutouts(deps: CutoutDeps, runId: string, run: R
     runId,
     { id: "player", cutouts: run.player.cutouts ?? {} },
     painted("player"),
+    { matteUrls: painted("player") },
   );
-  const units = await Promise.all(run.units.map((unit) => queueCutouts(deps, runId, unit, painted(unit.id))));
+  const units = await Promise.all(
+    run.units.map((unit) => {
+      const urls = painted(unit.id);
+      return queueCutouts(deps, runId, unit, urls, { matteUrls: urls });
+    }),
+  );
   return { ...run, player: { ...run.player, cutouts: player.cutouts }, units };
 }
 

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../../lib/api-client";
+import { spriteCleanupEngine } from "../lib/sprite-cleanup-engine";
 import { speakerHasCutoutAlpha } from "../lib/speaker-sprites";
 
 const DISPLAY_KEY = ["otome-forge", "speaker-display"] as const;
@@ -56,7 +57,7 @@ async function displaySprite(url: string, signal: AbortSignal): Promise<string> 
     {
       cells: [{ expression: "full_neutral", base64: source.canvas.toDataURL("image/png") }],
       cleanupStrength: 35,
-      engine: status?.cleanupRevision !== undefined && status.cleanupRevision >= 2 ? "builtin" : "auto",
+      engine: spriteCleanupEngine(status?.cleanupRevision),
     },
     { signal },
   );

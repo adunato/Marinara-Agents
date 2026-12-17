@@ -138,7 +138,11 @@ for (const [i, scenario] of [
       );
     }
     for (const i of [1, 2, 4]) assert.match(t.paid[i]!.request.prompt, /OUTFIT-DELTA amber silk dress/);
-    for (const i of [0, 1, 2]) assert.match(t.paid[i]!.request.prompt, /plain flat solid chroma/);
+    for (const i of [0, 1, 2])
+      assert.match(
+        t.paid[i]!.request.prompt,
+        /standing in a softly lit room, daylight from a window, background slightly out of focus/,
+      );
     assert.equal(
       t.calls.length,
       0,

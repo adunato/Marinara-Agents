@@ -7,6 +7,7 @@ import {
   speakerHasCutoutAlpha,
   speakerNameKey,
 } from "../packages/otome-forge/src/engine/packages/client/src/features/otome-forge/lib/speaker-sprites.ts";
+import { spriteCleanupEngine } from "../packages/otome-forge/src/engine/packages/client/src/features/otome-forge/lib/sprite-cleanup-engine.ts";
 
 const sprites = [
   { expression: "full_angry", filename: "full_angry.png", url: "https://untrusted.test/ignored" },
@@ -16,6 +17,12 @@ const sprites = [
     url: "/api/sprites/card-a/file/full_neutral.png?v=12345",
   },
 ];
+
+test("speaker cleanup requests the AI remover from compatible Engine hosts", () => {
+  for (const revision of [undefined, 0, 1])
+    assert.throws(() => spriteCleanupEngine(revision), /AI background remover is unavailable/);
+  assert.equal(spriteCleanupEngine(2), "backgroundremover");
+});
 
 test("speaker sprites use exact full names and safe local full-body rasters, neutral first", () => {
   assert.equal(speakerNameKey("  ARIN\tVale  "), "arin\tvale");

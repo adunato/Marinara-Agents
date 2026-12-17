@@ -792,8 +792,8 @@ test("an older host keeps a cached cut-out; a failed refresh keeps it visible wi
   );
 });
 
-test("the loopback client requests repaired built-in keying only when the host advertises it", async () => {
-  for (const revision of [undefined, 2]) {
+test("the loopback client requires advertised AI removal and preserves built-in cleanup for matte art", async () => {
+  for (const revision of [undefined, 1, 2]) {
     const bodies: Array<Record<string, unknown>> = [];
     let statusReads = 0;
     const client = createCutoutClient({
@@ -817,12 +817,47 @@ test("the loopback client requests repaired built-in keying only when the host a
         assert.fail(`unexpected fetch ${path}`);
       }) as typeof globalThis.fetch,
     });
+    if (revision === undefined || revision < 2) {
+      await assert.rejects(client.cutOut("/original.png"), /AI background remover is unavailable/);
+      const image = await client.cutOut("/original.png", "builtin");
+      assert.equal(bodies[0]!.engine, "auto");
+      assert.equal(image.cleanupRevision, undefined, "legacy auto cleanup does not certify a revision");
+      continue;
+    }
     const image = await client.cutOut("/original.png");
     await client.cleanupRevision?.();
     assert.equal(statusReads, 1, "status is cached per client/process");
-    assert.equal(bodies[0]!.engine, revision === 2 ? "builtin" : "auto");
+    assert.equal(bodies[0]!.engine, "backgroundremover");
     assert.equal(image.cleanupRevision, revision);
   }
+});
+
+test("the shared queue routes real-setting looks to AI removal and flat-matte art to built-in cleanup", async () => {
+  const t = await homeWorld("r-cutengines-aaaaaa");
+  const look = "/api/global-gallery/file/room-look.png";
+  const figurine = "/api/global-gallery/file/figurine.png";
+  const engines: Array<[string, string | undefined]> = [];
+  const cutouts: CutoutClient = {
+    cleanupRevision: async () => 2,
+    async cutOut(url, engine) {
+      engines.push([url, engine]);
+      return { id: `cut-${engines.length}`, url: `${url}.cut.png`, cleanupRevision: 2 };
+    },
+    deleteGalleryImage: async () => true,
+  };
+  await t.store.updateDoc(runDocTarget("unit", unitId(t.runId, KAI)), normalizeUnit, (unit) => ({
+    ...unit,
+    portrait: look,
+    cutouts: {},
+  }));
+  await queueCutouts({ ...t.deps, cutouts }, t.runId, await t.unit(KAI), [look, figurine], {
+    matteUrls: [figurine],
+  });
+  await cutoutsSettled();
+  assert.deepEqual(engines, [
+    [look, "backgroundremover"],
+    [figurine, "builtin"],
+  ]);
 });
 
 test("Me cleans both an existing persona base look and a newly worn outfit, retaining their originals and avatar", async () => {
@@ -889,7 +924,7 @@ test("a transient cleanup-status failure can recover on the next read, while def
   }
 });
 
-test("concurrent status reads share one request and later Home reads recover into real built-in cleanup", async () => {
+test("concurrent status reads share one request and later Home reads recover into AI cleanup", async () => {
   let reads = 0;
   let release = (_response: Response) => {};
   const response = new Promise<Response>((resolve) => (release = resolve));
@@ -941,12 +976,12 @@ test("concurrent status reads share one request and later Home reads recover int
   assert.equal((await t.call("GET", "/runs/:run/home")).body.look.cutout, "/new-cut.png");
   assert.equal(statusReads, 2);
   assert.equal(cleanup.length, 1);
-  assert.equal(cleanup[0]!.engine, "builtin");
+  assert.equal(cleanup[0]!.engine, "backgroundremover");
   assert.equal(Buffer.from(cleanup[0]!.cells[0]!.base64.split(",")[1]!, "base64").toString(), "raw original");
   assert.equal((await t.unit(KAI)).cutouts[original]!.cleanupRevision, 2);
 });
 
-test("an auto AI cut-out after two failed status reads remains eligible for repaired built-in cleanup", async () => {
+test("an unavailable remover records no colour-keyed fallback and retries explicit AI cleanup", async () => {
   const original = "/api/global-gallery/file/original-after-two-failures.png";
   let statusReads = 0;
   const cleanup: Array<{ engine: string; cells: Array<{ base64: string }> }> = [];
@@ -965,14 +1000,15 @@ test("an auto AI cut-out after two failed status reads remains eligible for repa
         return Response.json({
           cells: [{ base64: Buffer.from("cut-out bytes").toString("base64") }],
           engine: body.engine,
-          backgroundRemoverProcessed: body.engine === "auto" ? 1 : 0,
-          builtinProcessed: body.engine === "builtin" ? 1 : 0,
+          backgroundRemoverProcessed: body.engine === "backgroundremover" ? 1 : 0,
           cleanupRevision: 2,
         });
       }
       if (path === "/api/global-gallery/upload") {
-        const id = cleanup.at(-1)!.engine === "auto" ? "ai-cut" : "builtin-cut";
-        return Response.json({ id, url: `/api/global-gallery/file/${id}.png` });
+        return Response.json({
+          id: "backgroundremover-cut",
+          url: "/api/global-gallery/file/backgroundremover-cut.png",
+        });
       }
       assert.fail(`unexpected fetch ${path}`);
     }) as typeof globalThis.fetch,
@@ -987,36 +1023,30 @@ test("an auto AI cut-out after two failed status reads remains eligible for repa
   const read = async () => (await t.store.readDoc(unitId(t.runId, KAI), normalizeUnit))!;
   await queueCutouts(deps, t.runId, await read(), [original]);
   await cutoutsSettled();
-  const auto = (await read()).cutouts[original]!;
+  const failed = (await read()).cutouts[original]!;
   assert.equal(statusReads, 2, "both the queue and actual cleanup status probes failed");
-  assert.deepEqual(
-    cleanup.map((body) => body.engine),
-    ["auto"],
-  );
-  assert.equal(auto.state, "ready");
-  assert.equal(auto.url, "/api/global-gallery/file/ai-cut.png");
-  assert.equal(auto.cleanupRevision, undefined, "available revision metadata cannot certify an AI derivative");
+  assert.deepEqual(cleanup, [], "an unavailable remover does not fall back to colour keying");
+  assert.equal(failed.state, "failed");
 
   const pending = await queueCutouts(deps, t.runId, await read(), [original]);
   assert.equal(pending.cutouts[original]!.state, "pending");
-  assert.equal(pending.cutouts[original]!.url, auto.url, "the AI derivative stays visible during the repair");
   await cutoutsSettled();
   const repaired = await read();
-  assert.equal(statusReads, 3, "the recovered revision is cached for the explicit built-in request");
+  assert.equal(statusReads, 3, "the recovered revision is cached for the explicit AI request");
   assert.deepEqual(
     cleanup.map((body) => body.engine),
-    ["auto", "builtin"],
+    ["backgroundremover"],
   );
   assert.ok(
     cleanup.every((body) => Buffer.from(body.cells[0]!.base64.split(",")[1]!, "base64").toString() === "raw original"),
   );
   assert.equal(repaired.portrait, original);
-  assert.equal(repaired.cutouts[original]!.url, "/api/global-gallery/file/builtin-cut.png");
+  assert.equal(repaired.cutouts[original]!.url, "/api/global-gallery/file/backgroundremover-cut.png");
   assert.equal(repaired.cutouts[original]!.cleanupRevision, 2);
-  assert.deepEqual(repaired.cutouts[original]!.previousRefs, ["global-gallery:ai-cut"]);
+  assert.equal(repaired.cutouts[original]!.previousRefs, undefined);
   await queueCutouts(deps, t.runId, repaired, [original]);
   await cutoutsSettled();
-  assert.equal(cleanup.length, 2, "the successfully repaired derivative stays cached");
+  assert.equal(cleanup.length, 1, "the successfully cleaned derivative stays cached");
   assert.equal(t.calls.length, 0, "free cleanup never invokes a model");
 });
 
@@ -1180,7 +1210,7 @@ test("a stalled loopback read or cleanup times out, so the cut-out fails instead
     }) as typeof fetch;
   for (const answerSource of [false, true]) {
     const client = createCutoutClient({ baseUrl: "http://127.0.0.1:9", fetch: stalled(answerSource), timeoutMs: 20 });
-    await assert.rejects(client.cutOut("/api/global-gallery/file/look.png"), { name: "TimeoutError" });
+    await assert.rejects(client.cutOut("/api/global-gallery/file/look.png", "builtin"), { name: "TimeoutError" });
   }
 });
 
