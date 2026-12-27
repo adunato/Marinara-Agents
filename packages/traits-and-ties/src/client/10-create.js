@@ -141,6 +141,14 @@ TT.withoutTextAbilities = (cards) => {
 };
 
 /** Why a game cannot use this add-on right now, in words for the player, or null. */
+TT.canUseTools = (connection) => !TT.PROVIDERS_WITHOUT_TOOLS.includes(connection.provider);
+TT.inRandomPool = (connection) => String(connection.useForRandom) === "true";
+/** The connections a game that is blocked by its own could use instead. */
+TT.usableConnections = async () =>
+  (await TT.request("/connections"))
+    .filter((item) => TT.canUseTools(item) && !TT.NOT_FOR_TEXT.includes(item.provider))
+    .map(({ id, name }) => ({ id, name }));
+
 TT.findObstacle = async (chat, meta) => {
   if (meta.gameRuleset) {
     return "This game uses a ruleset, which has its own checks and character sheets. Traits and Ties does not work with rulesets. Create the game again without one.";
@@ -148,8 +156,14 @@ TT.findObstacle = async (chat, meta) => {
   // A separate connection for the Game Master's tools asks for the checks instead of the narrator's own.
   if (typeof meta.gameGmToolConnectionId === "string" && meta.gameGmToolConnectionId) return null;
   const connections = await TT.request("/connections");
+  if (chat.connectionId === "random") {
+    const without = connections.filter((item) => TT.inRandomPool(item) && !TT.canUseTools(item));
+    return without.length
+      ? `This game picks a connection at random, and ${without.map((item) => `"${item.name}"`).join(", ")} cannot use tools, so the Game Master could not always ask for checks. Choose one connection for this game.`
+      : null;
+  }
   const used = chat.connectionId && connections.find((connection) => connection.id === chat.connectionId);
-  if (used && TT.PROVIDERS_WITHOUT_TOOLS.includes(used.provider)) {
+  if (used && !TT.canUseTools(used)) {
     return `The connection "${used.name}" cannot use tools, so the Game Master could not ask for checks. Choose another connection for this game.`;
   }
   return null;

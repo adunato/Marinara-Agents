@@ -4,6 +4,8 @@ const TT = {};
 
 // Providers Marinara gives no tools to (supportsNativeToolCalls in the Engine).
 TT.PROVIDERS_WITHOUT_TOOLS = ["claude_subscription", "grok_subscription"];
+// Connections that make pictures, video or sound, never text.
+TT.NOT_FOR_TEXT = ["image_generation", "video_generation", "audio_generation", "audio", "decision"];
 
 /** Builds an element. Text is always set as text, never as HTML: names and descriptions come from the AI. */
 TT.el = (tag, props = {}, ...children) => {
@@ -30,17 +32,30 @@ TT.request = async (path, options = {}) => {
   });
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(
+    const error = new Error(
       typeof body?.error === "string" ? body.error : `Marinara answered with an error (${response.status}).`,
     );
+    error.status = response.status;
+    throw error;
   }
   return body;
 };
 TT.getChat = (id) => TT.request(`/chats/${encodeURIComponent(id)}`);
+/** Null only when the chat is gone. Any other failure must stay one: it says nothing about the chat. */
+TT.findChat = (id) =>
+  TT.getChat(id).catch((error) => {
+    if (error?.status === 404) return null;
+    throw error;
+  });
 TT.getMessages = (id) => TT.request(`/chats/${encodeURIComponent(id)}/messages`);
 TT.patchMetadata = async (id, patch) => {
   await TT.request(`/chats/${encodeURIComponent(id)}/metadata`, { method: "PATCH", body: JSON.stringify(patch) });
   void globalThis.__MARINARA_HOST__?.queryClient?.invalidateQueries({ queryKey: ["chats", "detail", id] });
+};
+
+TT.setConnection = async (id, connectionId) => {
+  await TT.request(`/chats/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ connectionId }) });
+  void globalThis.__MARINARA_HOST__?.queryClient?.invalidateQueries({ queryKey: ["chats"] });
 };
 
 TT.signed = (value) => (value < 0 ? `−${-value}` : `+${value}`);

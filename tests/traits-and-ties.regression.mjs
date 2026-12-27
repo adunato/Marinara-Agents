@@ -130,22 +130,68 @@ test("an event tag changes a feeling once, by the game's own rule", () => {
   const trust = (args) => rules.replay(saved, [event(args)]).people[1].feelings.Rook.Trust;
   assert.equal(trust({ who: "Mira", event: "promise broken" }), 3, "part of a name is enough");
   assert.equal(trust({ who: "Mira", event: "Something else" }), 5);
+  for (const towards of ["Rook", "player", "the player", "You"])
+    assert.equal(trust({ who: "Mira", towards, event: "Promise broken" }), 3, `towards ${towards}`);
   assert.equal(trust({ who: "Rook", event: "Promise broken" }), 5);
   const stranger = rules.replay(saved, [event({ who: "Old Tom", event: "Gift given" })]).people.at(-1);
   assert.deepEqual([stranger.name, stranger.feelings.Rook.Attraction], ["Old Tom", 1], "someone new starts neutral");
 });
 
 test("the player's edits hold their place in the story", () => {
-  const edit = { at: "t-m1", swipe: 0, person: "Mira Vance", towards: "Rook", name: "Attraction", value: 9 };
-  const saved = game({ edits: [edit] });
   const one = message("m1", { experienceChecks: [warmer("a")] });
+  const change = { person: "Mira Vance", towards: "Rook", name: "Attraction", value: 9 };
+  const saved = game({ edits: [rules.placeEdit([one], change)] });
   assert.equal(attraction(saved, [one]), 9, "an edit replaces the value it was made on");
   assert.equal(attraction(saved, [one, message("m2", { experienceChecks: [warmer("b")] })]), 10);
-  assert.equal(attraction(saved, [{ ...one, activeSwipeIndex: 1 }]), 10, "a new version starts from the edit");
+  assert.equal(
+    attraction(saved, [message("m1", { experienceChecks: [warmer("z")] }, 1)]),
+    10,
+    "a new version starts from the edit",
+  );
   assert.equal(attraction(saved, [one], { before: "m1" }), 9);
-  assert.equal(attraction(saved, []), 4, "an edit goes with the reply it was made on");
+  assert.equal(attraction(saved, []), 9, "an edit stays when its reply is deleted");
   const strength = game({ edits: [{ person: "Joan", name: "Charm", value: 99 }] });
   assert.equal(rules.replay(strength, []).people[2].attributes.Charm, 10);
+});
+
+test("an edit knows what its reply had changed when it was made", () => {
+  const change = (value) => ({ person: "Mira Vance", towards: "Rook", name: "Attraction", value });
+  const one = message("m1", { experienceChecks: [warmer("a")] });
+  const saved = game({ edits: [rules.placeEdit([one], change(4))] });
+  assert.equal(attraction(saved, [one]), 4);
+  const longer = message("m1", { experienceChecks: [warmer("a"), warmer("b")] });
+  assert.equal(attraction(saved, [longer]), 5, "a check added by continuing the reply comes after the edit");
+  const second = message("m1", { experienceChecks: [warmer("s2")] }, 1);
+  const onSecond = game({ edits: [rules.placeEdit([second], change(4))] });
+  assert.equal(attraction(onSecond, [{ ...second, activeSwipeIndex: 0 }]), 4, "deleting the first version renumbers");
+  assert.equal(attraction(onSecond, [one]), 5, "another version starts from the edit");
+
+  const extra = { [`gmVerb:${rules.EVENT_VERB}`]: { args: { who: "Mira", event: "Gift given" } } };
+  const gift = message("m1", extra);
+  const afterGift = game({ edits: [rules.placeEdit([gift], change(2))] });
+  assert.equal(attraction(afterGift, [gift]), 2);
+  assert.equal(attraction(afterGift, [message("m1", { ...extra, experienceChecks: [warmer("a")] })]), 3);
+  const next = message("m2", { experienceChecks: [warmer("b")] });
+  assert.equal(attraction(saved, [next]), 5, "after a deletion the edit still comes before the next reply");
+});
+
+test("a restored checkpoint goes back to the values it was saved with", () => {
+  const change = (name, value) => ({ person: "Mira Vance", towards: "Rook", name, value });
+  const one = message("m1", { experienceChecks: [warmer("a")] });
+  const two = message("m3", { experienceChecks: [warmer("b")] });
+  const restored = message("m4", { gameStateAnchor: "checkpoint_restore", checkpointCreatedAt: "t-m2" });
+  const after = message("m5", { experienceChecks: [warmer("c")] });
+  const saved = game({
+    edits: [
+      rules.placeEdit([one], change("Rivalry", 7), "t-m1x"),
+      rules.placeEdit([one], change("Rivalry", 1), "t-m3x"),
+    ],
+  });
+  const feelings = (messages) => rules.replay(saved, messages).people[1].feelings.Rook;
+  assert.deepEqual([feelings([one, two]).Attraction, feelings([one, two]).Rivalry], [6, 1]);
+  assert.deepEqual(feelings([one, two, restored]), { Attraction: 5, Rivalry: 7, Trust: 5 });
+  assert.equal(feelings([one, two, restored, after]).Attraction, 6, "the story goes on from there");
+  assert.equal(rules.replay(saved, [one, two, restored]).history.length, 2, "earlier checks can still be read");
 });
 
 test("a new session starts where the last one ended, and a branch works from its own messages", async () => {
@@ -172,6 +218,8 @@ test("a new session starts where the last one ended, and a branch works from its
   delete chats.c2;
   assert.equal((await load(chats.c3)).people[1].feelings.Rook.Attraction, 4, "a deleted session is not an error");
   assert.equal(await load({ id: "x", metadata: "{}" }), null);
+  const offline = () => Promise.reject(new Error("offline"));
+  await assert.rejects(rules.loadSession(chats.branch && { ...chats.c3, id: "c9" }, offline, offline), /offline/u);
 });
 
 const persistence = (metadata, messages = []) => ({
@@ -211,6 +259,19 @@ test("a check sees the earlier ones in the same reply", async () => {
   await check({ skill: "Flirtation", target: "Mira" }, { chatId: "c1", turn: { replyKey: "r1" } });
   assert.equal(await attractionSeen("r1"), 5, "the flirtation before it already counts");
   assert.equal(await attractionSeen("r2"), 4, "a reply that was never saved does not");
+});
+
+test("a retry keeps the die but not what the failed attempt changed", async () => {
+  const rolls = [14, 9, 1];
+  const { check } = createChecks(persistence(playing()), { rollDie: () => rolls.shift(), newId: ids() });
+  const ask = (skill, attemptId) =>
+    check({ skill, target: "Mira" }, { chatId: "c1", turn: { replyKey: "r1", attemptId } });
+  const helps = (asked) => asked.details.parts.find((part) => part.kind === "helps").value;
+  const first = await ask("Flirtation", "one");
+  assert.equal(helps(await ask("Read people", "two")), 4, "the retry never asked for the flirtation");
+  const again = await ask("Flirtation", "two");
+  assert.deepEqual([again.details.roll, again.details.id], [14, first.details.id], "asked again, the die is the same");
+  assert.equal(rolls.length, 1);
 });
 
 test("mistakes are explained, new people are accepted, and other chats are left alone", async () => {

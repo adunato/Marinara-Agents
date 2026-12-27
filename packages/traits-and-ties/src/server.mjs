@@ -76,8 +76,8 @@ export function buildStatus(state) {
 }
 
 export function createChecks(persistence, { rollDie = () => randomInt(1, 21), newId = randomUUID } = {}) {
-  // Checks already decided for a reply that is not saved yet, by the reply's key. A question asked twice, or again
-  // after a failed attempt, gets the same answer, so nothing can be rolled until it succeeds.
+  // Checks already decided for a reply that is not saved yet, by the reply's key. A question asked twice gets the same
+  // answer, and one asked again after a failed attempt the same die, so nothing can be rolled until it succeeds.
   const decided = new Map();
 
   const loadState = async (chatId, turn) => {
@@ -111,10 +111,8 @@ export function createChecks(persistence, { rollDie = () => randomInt(1, 21), ne
     const unknown = (name) => ({
       error: `Nobody here is called "${name}". Known people: ${list(known.map((person) => person.name))}. If this is someone new to the story, call again with new_person true.`,
     });
-    const find = (name) => {
-      if (/^(?:player|the player|user|you)$/iu.test(name.trim())) return player;
-      return resolvePerson(known, name) ?? (args.new_person === true ? newPerson(state.world, name) : undefined);
-    };
+    const find = (name) =>
+      resolvePerson(known, name) ?? (args.new_person === true ? newPerson(state.world, name) : undefined);
     const actor = args.actor?.trim() ? find(args.actor) : player;
     if (!actor) return unknown(args.actor);
     const target = args.target?.trim() ? find(args.target) : null;
@@ -126,24 +124,27 @@ export function createChecks(persistence, { rollDie = () => randomInt(1, 21), ne
     const replyKey = turn?.replyKey ?? null;
     const earlier = (replyKey && decided.get(replyKey)) || [];
     const question = [skill.name, actor.name, target?.name ?? ""].map(nameKey).join("|");
-    let entry = earlier.find((item) => item.question === question);
+    const attempt = turn?.attemptId ?? null;
+    const asked = earlier.find((item) => item.question === question);
+    let entry = asked?.attempt === attempt ? asked : null;
     if (!entry) {
-      for (const item of earlier) applyCheck(state, item.details);
+      // Only what this attempt asked for will be saved with the reply, so only that counts.
+      for (const item of earlier) if (item.attempt === attempt) applyCheck(state, item.details);
       // Copies in `known` are not in the state, so read the person again after the earlier checks.
       const fresh = (person) =>
         person && (state.people.find((one) => nameKey(one.name) === nameKey(person.name)) ?? person);
       const details = decide(state, {
-        id: newId(),
+        id: asked?.details.id ?? newId(),
         actor: fresh(actor),
         skill,
         target: fresh(target),
         difficulty: args.difficulty,
-        roll: rollDie(),
+        roll: asked?.details.roll ?? rollDie(),
       });
-      entry = { question, details };
+      entry = { question, attempt, details };
       if (replyKey) {
         decided.delete(replyKey);
-        decided.set(replyKey, [...earlier, entry]);
+        decided.set(replyKey, [...earlier.filter((item) => item !== asked), entry]);
         if (decided.size > MAX_REPLIES_KEPT) decided.delete(decided.keys().next().value);
       }
     }

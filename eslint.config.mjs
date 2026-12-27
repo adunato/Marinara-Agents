@@ -113,6 +113,7 @@ export default tseslint.config(
         STATE_KEY: "readonly",
         feelingsTowards: "readonly",
         loadSession: "readonly",
+        placeEdit: "readonly",
         nameKey: "readonly",
         newPerson: "readonly",
         readSaved: "readonly",

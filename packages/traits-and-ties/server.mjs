@@ -257,34 +257,95 @@ function applyEvent(state, event) {
   if (!rule) return [];
   const player = state.people.find((person) => person.player)?.name ?? "";
   const person = resolvePerson(state.people, event.person)?.name ?? text(event.person, 80);
-  const towards = event.towards ? (resolvePerson(state.people, event.towards)?.name ?? "") : player;
+  const towards = event.towards
+    ? (resolvePerson(state.people, event.towards)?.name ?? text(event.towards, 80))
+    : player;
   if (!person || !towards) return [];
   const moved = changeFeeling(state, { person, towards, relationship: rule.relationship, change: rule.change });
   return moved ? [{ ...moved, event: rule.name }] : [];
 }
 
+/** Where an edit made now belongs: which reply it was made on, and what that reply had changed by then. */
+function placeEdit(messages, change, now = new Date().toISOString()) {
+  const last = messages.at(-1);
+  if (!last) return { ...change, made: now };
+  return {
+    ...change,
+    made: now,
+    at: last.createdAt,
+    swipe: Number(last.activeSwipeIndex) || 0,
+    after: readChecks(last).at(-1)?.id ?? null,
+    event: readEvent(last) !== null,
+  };
+}
+
+/** One reply's checks and event in order, with the player's edits on it where they were made. */
+function applyReply(state, message, edits) {
+  const checks = readChecks(message);
+  const swipe = Number(message.activeSwipeIndex) || 0;
+  // An edit belongs to the version of the reply that was on screen. The last check seen then names that version even
+  // when an earlier one was deleted and the versions are numbered anew. On another version the edit came first.
+  const position = (edit) =>
+    edit.after ? checks.findIndex((check) => check.id === edit.after) + 1 : edit.swipe === swipe ? 0 : -1;
+  const sawEvent = (edit) => edit.event === true && (edit.after ? position(edit) > 0 : position(edit) === 0);
+  const changes = [];
+  const event = readEvent(message);
+  let eventDone = false;
+  const doEvent = () => {
+    if (!eventDone) changes.push(...applyEvent(state, event));
+    eventDone = true;
+  };
+  const editsAt = (index) => {
+    for (const edit of edits) {
+      if (Math.max(0, position(edit)) !== index) continue;
+      if (sawEvent(edit)) doEvent();
+      applyEdit(state, edit);
+    }
+  };
+  editsAt(0);
+  checks.forEach((check, index) => {
+    changes.push(...applyChecks(state, [check]));
+    editsAt(index + 1);
+  });
+  doEvent();
+  return { checks, changes };
+}
+
 /**
  * The values as the story on screen left them: where the session started, then every reply's checks and event in
  * order, with the player's edits where they were made. Nothing current is stored, so a reply that is written again,
- * switched or deleted takes its changes with it. `before` stops ahead of a reply that is being written again.
+ * switched or deleted takes its changes with it. The player's own edits stay when their reply is deleted. A restored
+ * checkpoint goes back to the values at the time it was saved.
+ *
+ * `before` stops ahead of a reply that is being written again; `until` leaves out everything made later.
  */
-function replay(saved, messages, { before = null } = {}) {
+function replay(saved, messages, { before = null, until = null } = {}) {
   const state = { world: saved.world, people: copyPeople(saved.people) };
   const history = [];
-  for (const edit of saved.edits) if (!edit.at) applyEdit(state, edit);
-  for (const message of messages) {
-    const edits = saved.edits.filter((edit) => edit.at === message.createdAt);
-    const swipe = Number(message.activeSwipeIndex) || 0;
-    const stop = before !== null && message.id === before;
-    // An edit was made with one version of the reply on screen. With that version showing it comes after the
-    // reply's own changes; otherwise it came before the version that is showing now.
-    for (const edit of edits) if (stop || edit.swipe !== swipe) applyEdit(state, edit);
-    if (stop) break;
-    const checks = readChecks(message);
-    const changes = [...applyChecks(state, checks), ...applyEvent(state, readEvent(message))];
+  const edits = saved.edits.filter((edit) => !until || !edit.made || edit.made <= until);
+  const present = new Set(messages.map((message) => message.createdAt));
+  let homeless = edits.filter((edit) => edit.at && !present.has(edit.at));
+  const settle = (time) => {
+    for (const edit of homeless) if (time === null || edit.at < time) applyEdit(state, edit);
+    homeless = homeless.filter((edit) => time !== null && edit.at >= time);
+  };
+  for (const edit of edits) if (!edit.at) applyEdit(state, edit);
+  for (const [index, message] of messages.entries()) {
+    if (until && message.createdAt > until) continue;
+    settle(message.createdAt);
+    const own = edits.filter((edit) => edit.at === message.createdAt);
+    if (before !== null && message.id === before) {
+      for (const edit of own) applyEdit(state, edit);
+      return { ...state, history };
+    }
+    const extra = record(message.extra);
+    if (extra.gameStateAnchor === "checkpoint_restore" && typeof extra.checkpointCreatedAt === "string") {
+      state.people = replay(saved, messages.slice(0, index), { until: extra.checkpointCreatedAt }).people;
+    }
+    const { checks, changes } = applyReply(state, message, own);
     if (checks.length || changes.length) history.push({ messageId: message.id, checks, changes });
-    for (const edit of edits) if (edit.swipe === swipe) applyEdit(state, edit);
   }
+  settle(null);
   return { ...state, history };
 }
 
@@ -307,10 +368,11 @@ async function loadSession(chat, loadChat, loadMessages, depth = 0) {
 
 // ── Checks ─────────────────────────────────────────────────────────────────
 
-/** Finds who the narrator means: the full name, or a part of it that fits one person only. */
+/** Finds who the narrator means: the full name, a word for the player, or a part of it that fits one person only. */
 function resolvePerson(people, name) {
   const exact = findByName(people, name);
   if (exact) return exact;
+  if (/^(?:player|the player|user|you)$/u.test(nameKey(name))) return people.find((person) => person.player);
   const words = nameKey(name).split(" ").filter(Boolean);
   if (words.length === 0) return undefined;
   const near = people.filter((person) => {
@@ -438,8 +500,8 @@ export function buildStatus(state) {
 }
 
 export function createChecks(persistence, { rollDie = () => randomInt(1, 21), newId = randomUUID } = {}) {
-  // Checks already decided for a reply that is not saved yet, by the reply's key. A question asked twice, or again
-  // after a failed attempt, gets the same answer, so nothing can be rolled until it succeeds.
+  // Checks already decided for a reply that is not saved yet, by the reply's key. A question asked twice gets the same
+  // answer, and one asked again after a failed attempt the same die, so nothing can be rolled until it succeeds.
   const decided = new Map();
 
   const loadState = async (chatId, turn) => {
@@ -473,10 +535,8 @@ export function createChecks(persistence, { rollDie = () => randomInt(1, 21), ne
     const unknown = (name) => ({
       error: `Nobody here is called "${name}". Known people: ${list(known.map((person) => person.name))}. If this is someone new to the story, call again with new_person true.`,
     });
-    const find = (name) => {
-      if (/^(?:player|the player|user|you)$/iu.test(name.trim())) return player;
-      return resolvePerson(known, name) ?? (args.new_person === true ? newPerson(state.world, name) : undefined);
-    };
+    const find = (name) =>
+      resolvePerson(known, name) ?? (args.new_person === true ? newPerson(state.world, name) : undefined);
     const actor = args.actor?.trim() ? find(args.actor) : player;
     if (!actor) return unknown(args.actor);
     const target = args.target?.trim() ? find(args.target) : null;
@@ -488,24 +548,27 @@ export function createChecks(persistence, { rollDie = () => randomInt(1, 21), ne
     const replyKey = turn?.replyKey ?? null;
     const earlier = (replyKey && decided.get(replyKey)) || [];
     const question = [skill.name, actor.name, target?.name ?? ""].map(nameKey).join("|");
-    let entry = earlier.find((item) => item.question === question);
+    const attempt = turn?.attemptId ?? null;
+    const asked = earlier.find((item) => item.question === question);
+    let entry = asked?.attempt === attempt ? asked : null;
     if (!entry) {
-      for (const item of earlier) applyCheck(state, item.details);
+      // Only what this attempt asked for will be saved with the reply, so only that counts.
+      for (const item of earlier) if (item.attempt === attempt) applyCheck(state, item.details);
       // Copies in `known` are not in the state, so read the person again after the earlier checks.
       const fresh = (person) =>
         person && (state.people.find((one) => nameKey(one.name) === nameKey(person.name)) ?? person);
       const details = decide(state, {
-        id: newId(),
+        id: asked?.details.id ?? newId(),
         actor: fresh(actor),
         skill,
         target: fresh(target),
         difficulty: args.difficulty,
-        roll: rollDie(),
+        roll: asked?.details.roll ?? rollDie(),
       });
-      entry = { question, details };
+      entry = { question, attempt, details };
       if (replyKey) {
         decided.delete(replyKey);
-        decided.set(replyKey, [...earlier, entry]);
+        decided.set(replyKey, [...earlier.filter((item) => item !== asked), entry]);
         if (decided.size > MAX_REPLIES_KEPT) decided.delete(decided.keys().next().value);
       }
     }

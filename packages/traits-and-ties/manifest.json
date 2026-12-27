@@ -6,7 +6,7 @@
   },
   "builtAgainst": {
     "engineVersion": "2.5.3",
-    "engineCommit": "6dca30bf65f07572bc0fe01b1d35c5dee6f449fc"
+    "engineCommit": "69750677ac0753d078b362ec0bdc30aa08ff4fbd"
   },
   "id": "traits-and-ties",
   "name": "Traits and Ties",
@@ -59,13 +59,13 @@
     },
     {
       "path": "server.mjs",
-      "sha256": "1a868f945a599adbe256b772db8048f8edcd49f1b959c37bba5c7fa3649a7c5d",
-      "bytes": 26840
+      "sha256": "2b3215c3da84fae4cf34501a5ad6191f5d8d034df97b263b2fbaa8de93c04b30",
+      "bytes": 29574
     },
     {
       "path": "client.js",
-      "sha256": "9a966a8eebb264aa2df9439caf80b44a1ed6a0f0ee62520a915f3c315bfff416",
-      "bytes": 60434
+      "sha256": "e844f0ab1a2f80297b140a1c0b508ffd5c09dda78d6a6791c3bf2bd1718986b8",
+      "bytes": 66818
     },
     {
       "path": "gm-verbs.json",

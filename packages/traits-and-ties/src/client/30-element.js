@@ -4,7 +4,8 @@
 /** What this page knows about each chat, kept across mounts. */
 TT.games = new Map();
 const gameFor = (chatId) => {
-  if (!TT.games.has(chatId)) TT.games.set(chatId, { saved: null, messages: [], messagesKey: null });
+  if (!TT.games.has(chatId))
+    TT.games.set(chatId, { saved: null, messages: [], messagesKey: null, draft: null, creating: null });
   return TT.games.get(chatId);
 };
 
@@ -31,7 +32,7 @@ class TraitsAndTies extends HTMLElement {
   #props = null;
   #chatId = null;
   #review = { status: "loading", message: "Reading the world and its characters…" };
-  #preparing = false;
+  #run = null;
   #panel = null;
   #cardOpen = false;
   #message = "";
@@ -81,7 +82,7 @@ class TraitsAndTies extends HTMLElement {
       this.#cardOpen = false;
       this.#message = "";
       this.#obstacle = null;
-      this.#preparing = false;
+      this.#run = null;
       this.#drawn = null;
       void this.#lookForObstacle();
     }
@@ -104,23 +105,27 @@ class TraitsAndTies extends HTMLElement {
   // ── Before the game starts ──
 
   #setReview(review) {
-    this.#review = { ...this.#review, message: "", saving: false, ...review };
+    this.#review = { ...this.#review, message: "", saving: false, connections: [], ...review };
     this.#draw();
   }
 
-  async #prepare({ again = false } = {}) {
+  /** `restart` tries again after a problem; `fresh` also sets aside the values already made. */
+  async #prepare({ restart = false, fresh = false } = {}) {
     const props = this.#props;
-    if (this.#preparing) return;
-    if (!again && this.#saved()) {
+    if (this.#run) return;
+    if (!restart && this.#saved()) {
       // A new session of a game that has its values: they carry on from the last one.
       if (!(await this.#carryOver())) return;
       props.setStartupReady?.("");
       return;
     }
-    if (!again && this.#review.status !== "loading") return;
-    this.#preparing = true;
+    if (!restart && this.#review.status !== "loading") return;
+    const run = (this.#run = {});
     const chatId = this.#chatId;
-    const current = () => chatId === this.#chatId;
+    const game = gameFor(chatId);
+    const kept = game.draft ?? readDraft(chatId);
+    // Another chat, or this one opened again, has its own run. What this one made is kept for it in `game`.
+    const current = () => run === this.#run;
     props.setStartupReady?.(null);
     this.#setReview({ status: "loading", message: "Reading the world and its characters…" });
     try {
@@ -130,25 +135,45 @@ class TraitsAndTies extends HTMLElement {
       if (!current()) return;
       this.#obstacle = obstacle;
       if (obstacle) {
-        this.#setReview({ status: "blocked", message: obstacle });
+        const connections = meta.gameRuleset ? [] : await TT.usableConnections();
+        if (current()) this.#setReview({ status: "blocked", message: obstacle, connections });
         return;
       }
-      let draft = again ? null : readDraft(chatId);
-      if (!draft) {
-        const cast = await TT.loadCast(chat, meta);
-        if (!current()) return;
+      let draft = fresh ? null : (game.draft ?? readDraft(chatId));
+      if (!draft || game.creating) {
         this.#setReview({
           status: "loading",
           message: "The AI is choosing what matters in this world. This can take a minute.",
         });
-        draft = await TT.createWorld(chatId, meta, cast);
-        writeDraft(chatId, draft);
+        // One request at a time for a game, however often its screen is opened meanwhile.
+        game.creating ??= (async () => {
+          const made = await TT.createWorld(chatId, meta, await TT.loadCast(chat, meta));
+          game.draft = made;
+          writeDraft(chatId, made);
+          return made;
+        })().finally(() => (game.creating = null));
+        draft = await game.creating;
       }
       if (current()) this.#setReview({ status: "review", draft });
     } catch (error) {
-      if (current()) this.#setReview({ status: "error", message: messageOf(error) });
+      if (!current()) return;
+      if (kept) {
+        // The values already on screen are still good when a new set could not be made.
+        this.#setReview({ status: "review", draft: kept, message: `No new values were made. ${messageOf(error)}` });
+      } else this.#setReview({ status: "error", message: messageOf(error) });
     } finally {
-      if (current()) this.#preparing = false;
+      if (current()) this.#run = null;
+    }
+  }
+
+  async #useConnection(connectionId) {
+    const chatId = this.#chatId;
+    try {
+      await TT.setConnection(chatId, connectionId);
+      if (chatId === this.#chatId) await this.#prepare({ restart: true });
+    } catch (error) {
+      if (chatId === this.#chatId)
+        this.#setReview({ status: "blocked", message: messageOf(error), connections: this.#review.connections });
     }
   }
 
@@ -178,6 +203,7 @@ class TraitsAndTies extends HTMLElement {
       const cards = TT.withoutTextAbilities(meta.gameCharacterCards);
       await TT.patchMetadata(chatId, { [STATE_KEY]: saved, ...(cards ? { gameCharacterCards: cards } : {}) });
       gameFor(chatId).saved = saved;
+      gameFor(chatId).draft = null;
       writeDraft(chatId, null);
       if (chatId === this.#chatId) this.#props.setStartupReady?.("");
     } catch (error) {
@@ -197,7 +223,7 @@ class TraitsAndTies extends HTMLElement {
     this.#busy = true;
     try {
       const chat = { id: chatId, metadata: { ...this.#props.chatMeta, [STATE_KEY]: saved } };
-      const loaded = await loadSession(chat, (id) => TT.getChat(id).catch(() => null), TT.getMessages);
+      const loaded = await loadSession(chat, TT.findChat, TT.getMessages);
       const next = { ...loaded, chatId, session, revision: Date.now() };
       await TT.patchMetadata(chatId, { [STATE_KEY]: next });
       gameFor(chatId).saved = next;
@@ -232,12 +258,14 @@ class TraitsAndTies extends HTMLElement {
       game.messagesKey = key;
       try {
         // Marinara gives this element only the messages it has loaded, so a long game's are read whole.
-        game.messages = await TT.getMessages(chatId);
+        const read = await TT.getMessages(chatId);
+        // A slower answer to an earlier question must not replace a newer one.
+        if (game.messagesKey === key) game.messages = read;
       } catch (error) {
         game.messagesKey = null;
         this.#message = `The chat could not be read. ${messageOf(error)}`;
       }
-      if (chatId === this.#chatId) this.#draw();
+      if (chatId === this.#chatId) void this.#lookForObstacle();
     }
     // Marinara writes these lists again at the end of a session, and for someone who joins.
     const text = JSON.stringify(TT.withoutTextAbilities(chatMeta?.gameCharacterCards));
@@ -256,24 +284,17 @@ class TraitsAndTies extends HTMLElement {
     const chatId = this.#chatId;
     const game = gameFor(chatId);
     const before = this.#saved();
-    const last = game.messages.at(-1);
-    const at = last ? { at: last.createdAt, swipe: Number(last.activeSwipeIndex) || 0 } : {};
-    const same = (edit) =>
-      edit.at === at.at &&
-      edit.swipe === at.swipe &&
-      edit.person === change.person &&
-      edit.towards === change.towards &&
-      edit.name === change.name;
-    const next = {
-      ...before,
-      revision: Date.now(),
-      edits: [...before.edits.filter((edit) => !same(edit)), { ...change, ...at }],
-    };
+    const next = { ...before, revision: Date.now(), edits: [...before.edits, placeEdit(game.messages, change)] };
     game.saved = next;
-    this.#message = "";
-    this.#draw();
+    // The field shows the new value already. Drawing the panel again here would take away the button or field the
+    // player is on their way to, and with it their click.
+    this.#drawn = this.#signature(this.#state());
     try {
       await TT.patchMetadata(chatId, { [STATE_KEY]: next });
+      if (this.#message) {
+        this.#message = "";
+        this.#draw();
+      }
     } catch (error) {
       if (game.saved === next) game.saved = before;
       this.#message = `Not saved. ${messageOf(error)}`;
@@ -294,8 +315,22 @@ class TraitsAndTies extends HTMLElement {
     return state;
   }
 
+  /** Everything the play screen shows, to tell whether it has to be drawn again. */
+  #signature(state) {
+    return JSON.stringify([
+      this.#panel,
+      this.#message,
+      this.#obstacle,
+      this.#props.isStreaming === true,
+      this.#props.latestAssistant?.id,
+      state.people,
+      state.history,
+    ]);
+  }
+
   #openPanel() {
     this.#panel = "people";
+    void this.#lookForObstacle();
     this.#draw();
     this.querySelector("[data-tt-close]")?.focus();
   }
@@ -326,8 +361,9 @@ class TraitsAndTies extends HTMLElement {
           { class: "tt-root" },
           TT.reviewScreen({
             ...this.#review,
-            onretry: () => void this.#prepare({ again: !this.#saved() }),
-            onregenerate: () => void this.#prepare({ again: true }),
+            onretry: () => void this.#prepare({ restart: !this.#saved() }),
+            onconnection: (id) => void this.#useConnection(id),
+            onregenerate: () => void this.#prepare({ restart: true, fresh: true }),
             onaccept: () => void this.#accept(),
             onedit: (change) => this.#editDraft(change),
           }),
@@ -349,15 +385,7 @@ class TraitsAndTies extends HTMLElement {
     const latest = state.history.find((entry) => entry.messageId === latestId);
     // Marinara passes new props for every streamed word; draw only when something shown here changed, so an open
     // table keeps its focus.
-    const signature = JSON.stringify([
-      this.#panel,
-      this.#message,
-      this.#obstacle,
-      props.isStreaming === true,
-      latestId,
-      state.people,
-      state.history,
-    ]);
+    const signature = this.#signature(state);
     if (signature === this.#drawn) return;
     this.#drawn = signature;
 

@@ -64,6 +64,7 @@ TT.changeText = (change) =>
   `${change.event ? `${change.event}: ` : ""}${change.person}'s ${change.relationship} towards ${change.towards} ${change.before} → ${change.after}`;
 
 const valueInput = (label, value, min, max, disabled, onvalue) => {
+  let shown = value;
   const input = TT.el("input", {
     class: "tt-value",
     type: "number",
@@ -76,12 +77,14 @@ const valueInput = (label, value, min, max, disabled, onvalue) => {
     onchange: () => {
       const next = input.value.trim() === "" ? NaN : Number(input.value);
       if (!Number.isFinite(next)) {
-        input.value = String(value);
+        input.value = String(shown);
         return;
       }
       const kept = Math.min(max, Math.max(min, Math.round(next)));
       input.value = String(kept);
-      if (kept !== value) onvalue(kept);
+      if (kept === shown) return;
+      shown = kept;
+      onvalue(kept);
     },
   });
   input.value = String(value);
@@ -244,7 +247,18 @@ TT.rulesTables = (world) => [
 ];
 
 /** The screen before Start Game. */
-TT.reviewScreen = ({ status, message, draft, saving, onretry, onregenerate, onaccept, onedit }) => {
+TT.reviewScreen = ({
+  status,
+  message,
+  draft,
+  saving,
+  connections = [],
+  onretry,
+  onconnection,
+  onregenerate,
+  onaccept,
+  onedit,
+}) => {
   const { el } = TT;
   if (status !== "review") {
     const failed = status === "error" || status === "blocked";
@@ -267,6 +281,21 @@ TT.reviewScreen = ({ status, message, draft, saving, onretry, onregenerate, onac
                 : "Creating attributes and relationships",
           ),
           el("p", { class: failed ? "tt-error" : "tt-muted" }, message),
+          connections.length > 0 &&
+            el(
+              "p",
+              {},
+              el(
+                "select",
+                {
+                  class: "tt-btn",
+                  "aria-label": "Connection for this game",
+                  onchange: (event) => event.target.value && onconnection(event.target.value),
+                },
+                el("option", { value: "" }, "Choose a connection that can use tools"),
+                connections.map(({ id, name }) => el("option", { value: id }, name)),
+              ),
+            ),
           failed &&
             el(
               "p",
