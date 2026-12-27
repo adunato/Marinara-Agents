@@ -1,25 +1,22 @@
 // Creating a game's values: one AI request after the world exists, checked by the rules module.
 const REQUEST_TEXT_MAX = 7_800;
 
-TT.instructions = `You design the character values for a role-playing game. You get a finished world and its characters. Invent attributes, skills, relationship values and events that fit THIS world and these people, not a generic fantasy set: a school romance, a heist and a horror story need different ones.
+TT.instructions = `You give numbers to the people in a role-playing game. You get a finished world and its characters. Choose the personality traits and the feelings that matter most in THIS world, then give every person their numbers.
 
 Reply with one JSON object and nothing else:
 {
   "attributes": [{ "name": "", "description": "" }],
-  "relationships": [{ "name": "", "description": "", "neutral": 0 }],
-  "skills": [{ "name": "", "description": "", "attribute": "", "opposedBy": "", "helps": "", "hinders": "", "success": { "relationship": "", "change": 1 }, "failure": { "relationship": "", "change": -1 } }],
-  "events": [{ "name": "", "description": "", "relationship": "", "change": 1 }],
-  "people": [{ "name": "", "attributes": { "<attribute>": 5 }, "feelings": [{ "towards": "", "values": { "<relationship>": 0 } }] }]
+  "relationships": [{ "name": "", "description": "", "bad": false, "neutral": 0 }],
+  "people": [{ "name": "", "attributes": { "<attribute>": 5 }, "feelings": { "<relationship>": 0 } }]
 }
 
 Rules:
-- attributes: 4 to 6. Numbers from 1 to 10, where 5 is an average person in this world. Include what matters socially as well as physically or mentally.
-- relationships: 3 to 5 kinds of feeling one person has for another, each from 0 to 10, such as a warm one, a tense one and one special to this story. neutral is the value for someone they have just met.
-- skills: 8 to 14 things people in this story will attempt. attribute is the one the attempt uses. opposedBy is the attribute of the other person that resists it, or null when nobody resists. helps is the relationship that makes it easier when high, hinders the one that makes it harder when high; use null when none fits. success and failure say how the other person's feelings change after the attempt, by 1 or 2 up or down, or null for no change. Cover social, practical and risky attempts.
-- events: 6 to 10 important things that can happen between people without a check, such as a promise broken or a life saved, each changing one relationship by 1 or 2 up or down.
-- people: every character listed, with exactly the same names, and all attributes. Base the numbers on who they are: give clear strengths and weaknesses, not all 5s. feelings: for each character except the player, one entry towards the player and one towards each other character except the player, from what the story says about them now.
-- Names are 1 to 3 words. Descriptions are one short sentence. In skills and events, use attribute and relationship names exactly as you listed them.
-- Write names and descriptions in the language of the world description.`;
+- Every attribute and relationship name is ONE ordinary English word that people use every day to describe someone they know. No fancy, abstract, literary or game-like words. If a ten-year-old would not use the word, choose another.
+- attributes: 5 or 6 personality traits. Each fits the sentence "She has a lot of ...", like Charm, Courage, Kindness, Patience, Honesty, Humour, Confidence or Intelligence. Never words like Presence, Composure, Practicality, Drive, Allure, Resolve or Acumen.
+- relationships: exactly 3 feelings a character can have for the player. Each fits the sentence "How much ... does she feel for him?", like Trust, Love, Friendship, Respect, Attraction, Jealousy, Fear or Anger. bad is true when more of it makes a character less willing, such as Jealousy or Anger; at most one is bad. neutral is the value for someone who has just met the player.
+- people: every character listed, with exactly the same names. Attributes go from 1 to 10, where 5 is an ordinary person. Base them on who they are, and make people clearly different: everyone has at least one number of 3 or lower and one of 8 or higher.
+- feelings: how that character feels about the player at the start of this story, from 0 to 10. Leave it out for the player.
+- Descriptions are one short, plain sentence.`;
 
 const cardData = (row) => {
   const data = typeof row?.data === "string" ? JSON.parse(row.data) : row?.data;

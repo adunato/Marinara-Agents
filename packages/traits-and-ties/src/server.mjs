@@ -1,13 +1,10 @@
 // The check tool and the narrator's instructions. The rules are in rules.mjs, which the build puts above this file.
 import { randomInt, randomUUID } from "node:crypto";
 import {
-  EVENT_VERB,
   PACKAGE_ID,
   TOOL_NAME,
-  UNOPPOSED,
   applyCheck,
   decide,
-  feelingsTowards,
   loadSession,
   nameKey,
   newPerson,
@@ -31,47 +28,37 @@ const list = (names) => names.map((name) => `"${name}"`).join(", ");
 
 /** How to ask for a check. It names only what stays the same all game, so providers can cache it. */
 export function buildInstructions(world) {
-  const skills = world.skills.map((skill) => `  - "${skill.name}"${skill.description ? `: ${skill.description}` : ""}`);
-  const events = world.events.map((event) => `  - "${event.name}"${event.description ? `: ${event.description}` : ""}`);
+  const lines = (items) => items.map((item) => `  - "${item.name}"${item.description ? `: ${item.description}` : ""}`);
   return [
     `CHECKS: Whenever anyone attempts something whose outcome is uncertain and matters, call the ${TOOL_NAME} tool BEFORE you write how it turns out. This covers social attempts (persuading, flirting, lying) as much as physical ones. Do not check what is certain, trivial or impossible, and never check the same attempt twice.`,
-    `- Call the tool first, with no story text before it. It answers success or failure; then write one scene that shows exactly that result. The difficulty, the dice and any change in feelings are handled for you: never invent, mention or hint at numbers, dice or difficulty in the story.`,
-    `- skill: one of these, spelled exactly:`,
-    ...skills,
-    `- target: the person who resists the attempt, or whose feelings it works on. Leave it out when nobody does, and give difficulty instead (${Object.keys(UNOPPOSED).join(", ")}).`,
+    `- Call the tool first, with no story text before it. It answers success or failure; then write one scene that shows exactly that result. The difficulty, the dice and any change in the relationship are handled for you: never invent, mention or hint at numbers, dice or difficulty in the story.`,
+    `- attribute: the one of these that matters most for the attempt, spelled exactly:`,
+    ...lines(world.attributes),
+    `- target: the character the player tries it on. Leave it out when it is not about anyone.`,
+    `- relationship: with a target, the one of these feelings towards the player that matters most, spelled exactly:`,
+    ...lines(world.relationships),
     `- actor: who attempts it. Leave it out for the player.`,
-    `FEELINGS: What people feel for each other changes by fixed rules, never by your own numbers. A check already changes them. When one of these happens in your reply without a check, add one [${EVENT_VERB}: ...] tag naming who feels it (at most one per reply):`,
-    ...events,
-    `Let how people behave follow the feelings listed under CURRENT FEELINGS.`,
   ].join("\n");
 }
 
-/** Everyone's present feelings, in words and numbers the narrator can play. */
+/** What everyone is like and how they feel about the player, in numbers the narrator can play. */
 export function buildStatus(state) {
-  const scale = state.world.relationships
-    .map((item) => `${item.name}${item.description ? ` (${item.description})` : ""}`)
-    .join("; ");
-  const lines = state.people
-    .filter((person) => !person.player)
-    .slice(0, MAX_STATUS_PEOPLE)
-    .flatMap((person) =>
-      Object.keys(person.feelings).map((towards) => {
-        const values = feelingsTowards(state.world, person, towards);
-        return `- ${person.name} towards ${towards}: ${Object.entries(values)
-          .map(([name, value]) => `${name} ${value}`)
-          .join(", ")}`;
-      }),
-    );
-  const abilities = state.people.slice(0, MAX_STATUS_PEOPLE).map(
-    (person) =>
-      `- ${person.name}: ${Object.entries(person.attributes)
-        .map(([name, value]) => `${name} ${value}`)
-        .join(", ")}`,
-  );
+  const people = state.people.slice(0, MAX_STATUS_PEOPLE);
+  const values = (all) =>
+    Object.entries(all)
+      .map(([name, value]) => `${name} ${value}`)
+      .join(", ");
+  const player = people.find((person) => person.player)?.name ?? "the player";
+  const others = people.filter((person) => !person.player);
   return [
-    `WHAT PEOPLE ARE GOOD AT, from 1 to 10, 5 being average. Play them accordingly; never state a number in the story.`,
-    ...abilities,
-    ...(lines.length ? [`CURRENT FEELINGS, from 0 to 10. ${scale}.`, ...lines] : []),
+    `WHAT PEOPLE ARE LIKE, from 1 to 10, 5 being average. Play them accordingly; never state a number in the story.`,
+    ...people.map((person) => `- ${person.name}: ${values(person.attributes)}`),
+    ...(others.length
+      ? [
+          `HOW PEOPLE FEEL ABOUT ${player}, from 0 to 10. Let how they behave towards ${player} follow it.`,
+          ...others.map((person) => `- ${person.name}: ${values(person.feelings)}`),
+        ]
+      : []),
   ].join("\n");
 }
 
@@ -93,10 +80,11 @@ export function createChecks(persistence, { rollDie = () => randomInt(1, 21), ne
     const loaded = await loadState(chatId, turn);
     if (!loaded) return { error: "Checks are not available in this chat. Go on without one." };
     const { state, chat } = loaded;
-    const skill = state.world.skills.find((item) => nameKey(item.name) === nameKey(args.skill));
-    if (!skill) {
+    const pick = (items, name) => items.find((item) => nameKey(item.name) === nameKey(name));
+    const attribute = pick(state.world.attributes, args.attribute);
+    if (!attribute) {
       return {
-        error: `There is no skill "${args.skill}". Use one of: ${list(state.world.skills.map((s) => s.name))}.`,
+        error: `There is no attribute "${args.attribute}". Use one of: ${list(state.world.attributes.map((item) => item.name))}.`,
       };
     }
     const player = state.people.find((person) => person.player);
@@ -121,9 +109,18 @@ export function createChecks(persistence, { rollDie = () => randomInt(1, 21), ne
       return { error: "The actor cannot be their own target. Leave target out when nobody resists." };
     }
 
+    // Only feelings towards the player exist, so only the player's own attempts on someone use one.
+    const uses = actor.player && target;
+    const relationship = uses ? pick(state.world.relationships, args.relationship ?? "") : null;
+    if (relationship === undefined) {
+      return {
+        error: `Say which relationship matters. Use one of: ${list(state.world.relationships.map((item) => item.name))}.`,
+      };
+    }
+
     const replyKey = turn?.replyKey ?? null;
     const earlier = (replyKey && decided.get(replyKey)) || [];
-    const question = [skill.name, actor.name, target?.name ?? ""].map(nameKey).join("|");
+    const question = [attribute.name, actor.name, target?.name ?? ""].map(nameKey).join("|");
     const attempt = turn?.attemptId ?? null;
     const asked = earlier.find((item) => item.question === question);
     let entry = asked?.attempt === attempt ? asked : null;
@@ -136,9 +133,9 @@ export function createChecks(persistence, { rollDie = () => randomInt(1, 21), ne
       const details = decide(state, {
         id: asked?.details.id ?? newId(),
         actor: fresh(actor),
-        skill,
+        attribute,
         target: fresh(target),
-        difficulty: args.difficulty,
+        relationship,
         roll: asked?.details.roll ?? rollDie(),
       });
       entry = { question, attempt, details };
@@ -151,7 +148,7 @@ export function createChecks(persistence, { rollDie = () => randomInt(1, 21), ne
     const { details } = entry;
     return {
       result: details.success ? "success" : "failure",
-      skill: details.skill,
+      attribute: details.attribute,
       actor: details.actor,
       ...(details.target ? { target: details.target } : {}),
       write: details.success
@@ -188,24 +185,29 @@ export async function activate({ api }) {
       parameters: {
         type: "object",
         properties: {
-          skill: { type: "string", maxLength: 80, description: "A skill from the game's list, spelled exactly." },
+          attribute: {
+            type: "string",
+            maxLength: 80,
+            description: "The attribute that matters most for the attempt, from the game's list, spelled exactly.",
+          },
+          relationship: {
+            type: "string",
+            maxLength: 80,
+            description:
+              "With a target: the feeling towards the player that matters most, from the game's list, spelled exactly.",
+          },
           target: {
             type: "string",
             maxLength: 80,
-            description: "The person who resists, or whose feelings it works on. Leave out when nobody does.",
+            description: "The character the player tries it on. Leave out when it is not about anyone.",
           },
           actor: { type: "string", maxLength: 80, description: "Who attempts it. Leave out for the player." },
-          difficulty: {
-            type: "string",
-            enum: Object.keys(UNOPPOSED),
-            description: "How hard it is. Only used when there is no target.",
-          },
           new_person: {
             type: "boolean",
             description: "True when the target or actor has only just appeared in the story.",
           },
         },
-        required: ["skill"],
+        required: ["attribute"],
         additionalProperties: false,
       },
       handler: checks.check,

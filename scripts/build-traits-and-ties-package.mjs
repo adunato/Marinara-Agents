@@ -14,9 +14,9 @@ import { writeEnglishPackageLocale } from "./package-locales.mjs";
 
 const ID = "traits-and-ties";
 const NAME = "Traits and Ties";
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const BASE_DESCRIPTION =
-  "Game Mode with numbers for what people are good at and how they feel about each other, all invented for your world. Skill checks are worked out from them, and you can see the maths.";
+  "Game Mode where people have numbers for their personality and for how they feel about you, chosen for your world. Dice checks use one of each, and you can see the maths.";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const packageRoot = join(repoRoot, "packages", ID);
@@ -68,11 +68,6 @@ const payloads = [
   ["agents.json", Buffer.from(`${JSON.stringify([agent], null, 2)}\n`)],
   ["server.mjs", serverBuffer],
   ["client.js", clientBuffer],
-  // The Engine reads the event tag from this exact name.
-  [
-    "gm-verbs.json",
-    Buffer.from(`${JSON.stringify(JSON.parse(await readFile(join(packageRoot, "gm-verbs.json"), "utf8")), null, 2)}\n`),
-  ],
 ];
 
 const manifest = {
@@ -95,7 +90,6 @@ const manifest = {
       provides: { checks: { tool: "check" }, reputation: true },
       keepOnScreen: ["map", "party", "widgets", "clocks"],
     },
-    assets: { paths: ["gm-verbs.json"] },
   },
   files: payloads.map(([path, buffer]) => ({ path, sha256: sha256(buffer), bytes: buffer.byteLength })),
   permissions: ["chat-read", "chat-write", "prompt-context", "tools", "ui"],

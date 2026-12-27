@@ -2,10 +2,13 @@
 
 const PART_LABELS = {
   base: () => "Starting difficulty",
-  level: (part) => `Nobody resists: ${part.level}`,
-  attribute: (part, check) => `${check.target}: ${part.name} ${part.value}`,
-  helps: (part) => `${part.name} ${part.value} helps`,
-  hinders: (part) => `${part.name} ${part.value} gets in the way`,
+  relationship: (part, check) => `${check.target}'s ${part.name} ${part.value}`,
+};
+
+/** "Charm and Trust with Mira": what a check used. A check from 0.1.0 names its skill. */
+TT.checkName = (check) => {
+  const used = [check.attribute ?? check.skill, check.relationship].filter(Boolean).join(" and ");
+  return check.target ? `${used} with ${check.target}` : used;
 };
 
 /** One check: a line, and its whole calculation when opened. */
@@ -13,7 +16,6 @@ TT.checkCard = (check, changes = [], { open = false, ontoggle } = {}) => {
   const { el, signed } = TT;
   const outcome = check.success ? "success" : "failure";
   const who = check.byPlayer === false ? `${check.actor}: ` : "";
-  const sum = check.parts.reduce((total, part) => total + part.amount, 0);
   const row = (label, value, className) => [
     el("dt", { class: className }, label),
     el("dd", { class: className }, value),
@@ -27,7 +29,7 @@ TT.checkCard = (check, changes = [], { open = false, ontoggle } = {}) => {
       el(
         "span",
         {},
-        `${who}${check.skill}${check.target ? ` on ${check.target}` : ""}: ${check.total} vs ${check.difficulty}, `,
+        `${who}${TT.checkName(check)}: ${check.total} vs ${check.difficulty}, `,
         el("strong", { class: check.success ? "tt-good" : "tt-bad" }, outcome),
       ),
     ),
@@ -40,11 +42,9 @@ TT.checkCard = (check, changes = [], { open = false, ontoggle } = {}) => {
         check.parts.map((part) =>
           row(
             PART_LABELS[part.kind]?.(part, check) ?? part.kind,
-            part.kind === "base" || part.kind === "level" ? part.amount : signed(part.amount),
+            part.kind === "base" ? part.amount : signed(part.amount),
           ),
         ),
-        sum !== check.difficulty &&
-          row(`Kept between ${DIFFICULTY_MIN} and ${DIFFICULTY_MAX}`, `${sum} → ${check.difficulty}`),
         row("Difficulty", check.difficulty, "tt-total"),
         row("Die roll (1 to 20)", check.roll),
         row(`${check.actor}: ${check.bonus.attribute} ${check.bonus.value}`, signed(check.bonus.amount)),
@@ -53,15 +53,14 @@ TT.checkCard = (check, changes = [], { open = false, ontoggle } = {}) => {
       changes.map((change) => el("p", {}, TT.changeText(change))),
       check.effect &&
         changes.length === 0 &&
-        el("p", { class: "tt-muted" }, "No feelings changed: the value was already at its limit."),
+        el("p", { class: "tt-muted" }, "The relationship did not change: the number was already at its limit."),
     ),
   );
   if (ontoggle) card.addEventListener("toggle", () => ontoggle(card.open));
   return card;
 };
 
-TT.changeText = (change) =>
-  `${change.event ? `${change.event}: ` : ""}${change.person}'s ${change.relationship} towards ${change.towards} ${change.before} → ${change.after}`;
+TT.changeText = (change) => `${change.person}'s ${change.relationship} ${change.before} → ${change.after}`;
 
 const valueInput = (label, value, min, max, disabled, onvalue) => {
   let shown = value;
@@ -111,7 +110,7 @@ const table = (headings, rows) =>
     ),
   );
 
-/** `edit({ person, towards, name, value })` is called for every value the player changes. */
+/** `edit({ person, feeling, name, value })` is called for every value the player changes. */
 TT.attributesTable = (state, { edit, disabled }) =>
   table(
     ["", ...state.world.attributes.map((attribute) => TT.el("span", { title: attribute.description }, attribute.name))],
@@ -139,112 +138,40 @@ TT.attributesTable = (state, { edit, disabled }) =>
   );
 
 TT.feelingsTable = (state, { edit, disabled, latest = [] }) => {
-  const player = state.people.find((person) => person.player);
-  const rows = state.people
-    .filter((person) => !person.player)
-    .flatMap((person) => {
-      const known = Object.keys(person.feelings);
-      const towards =
-        player && !known.some((name) => nameKey(name) === nameKey(player.name)) ? [player.name, ...known] : known;
-      return towards.map((name) => ({ person, towards: name, values: feelingsTowards(state.world, person, name) }));
-    });
-  if (rows.length === 0)
-    return TT.el("p", { class: "tt-muted" }, "Nobody has feelings to show yet. People appear here when you meet them.");
-  return table(
-    ["", ...state.world.relationships.map((item) => TT.el("span", { title: item.description }, item.name))],
-    rows.map(({ person, towards, values }) =>
-      TT.el(
-        "tr",
-        {},
+  const others = state.people.filter((person) => !person.player);
+  if (others.length === 0)
+    return TT.el("p", { class: "tt-muted" }, "Nobody yet. People appear here when you meet them.");
+  const bad = state.world.relationships.filter((item) => item.bad).map((item) => item.name);
+  return [
+    table(
+      ["", ...state.world.relationships.map((item) => TT.el("span", { title: item.description }, item.name))],
+      others.map((person) =>
         TT.el(
-          "th",
-          { scope: "row" },
-          person.name,
-          TT.el(
-            "span",
-            { class: "tt-muted" },
-            ` towards ${player && nameKey(towards) === nameKey(player.name) ? "you" : towards}`,
-          ),
+          "tr",
+          {},
+          TT.el("th", { scope: "row" }, person.name),
+          state.world.relationships.map(({ name, neutral }) => {
+            const moved = latest.find((change) => change.person === person.name && change.relationship === name);
+            return TT.el(
+              "td",
+              { class: "tt-num" },
+              valueInput(
+                `${person.name} feels: ${name}`,
+                person.feelings[name] ?? neutral,
+                FEELING_MIN,
+                FEELING_MAX,
+                disabled,
+                (value) => edit({ person: person.name, feeling: true, name, value }),
+              ),
+              moved && TT.el("div", { class: "tt-changed" }, `was ${moved.before}`),
+            );
+          }),
         ),
-        state.world.relationships.map(({ name }) => {
-          const moved = latest.filter(
-            (change) =>
-              change.person === person.name &&
-              nameKey(change.towards) === nameKey(towards) &&
-              change.relationship === name,
-          );
-          return TT.el(
-            "td",
-            { class: "tt-num" },
-            valueInput(
-              `${person.name} towards ${towards}: ${name}`,
-              values[name],
-              FEELING_MIN,
-              FEELING_MAX,
-              disabled,
-              (value) => edit({ person: person.name, towards, name, value }),
-            ),
-            moved.length > 0 && TT.el("div", { class: "tt-changed" }, `was ${moved[0].before}`),
-          );
-        }),
       ),
     ),
-  );
+    bad.length > 0 && TT.el("p", { class: "tt-muted" }, `A high ${bad.join(" or ")} makes things harder for you.`),
+  ];
 };
-
-const effectText = (effect) => (effect ? `${effect.relationship} ${TT.signed(effect.change)}` : "no change");
-
-TT.rulesTables = (world) => [
-  TT.el(
-    "section",
-    {},
-    TT.el("h3", {}, "Skills"),
-    table(
-      ["Skill", "Uses", "Resisted by", "Easier with", "Harder with", "Success", "Failure"],
-      world.skills.map((skill) =>
-        TT.el(
-          "tr",
-          {},
-          TT.el(
-            "th",
-            { scope: "row" },
-            skill.name,
-            skill.description && TT.el("div", { class: "tt-muted" }, skill.description),
-          ),
-          [
-            skill.attribute,
-            skill.opposedBy ?? "nobody",
-            skill.helps ?? "nothing",
-            skill.hinders ?? "nothing",
-            effectText(skill.success),
-            effectText(skill.failure),
-          ].map((value) => TT.el("td", { class: "tt-num" }, value)),
-        ),
-      ),
-    ),
-  ),
-  TT.el(
-    "section",
-    {},
-    TT.el("h3", {}, "Events that change feelings without a check"),
-    table(
-      ["Event", "Change"],
-      world.events.map((event) =>
-        TT.el(
-          "tr",
-          {},
-          TT.el(
-            "th",
-            { scope: "row" },
-            event.name,
-            event.description && TT.el("div", { class: "tt-muted" }, event.description),
-          ),
-          TT.el("td", { class: "tt-num" }, effectText(event)),
-        ),
-      ),
-    ),
-  ),
-];
 
 /** The screen before Start Game. */
 TT.reviewScreen = ({
@@ -329,8 +256,7 @@ TT.reviewScreen = ({
       ),
       el("section", {}, el("h3", {}, "Attributes, from 1 to 10"), TT.attributesTable(draft, tables)),
       draft.people.length > 1 &&
-        el("section", {}, el("h3", {}, "Feelings at the start, from 0 to 10"), TT.feelingsTable(draft, tables)),
-      TT.rulesTables(draft.world),
+        el("section", {}, el("h3", {}, "How they feel about you, from 0 to 10"), TT.feelingsTable(draft, tables)),
       el(
         "div",
         { class: "tt-actions" },
@@ -349,7 +275,6 @@ TT.reviewScreen = ({
 const TABS = [
   ["people", "People"],
   ["checks", "Checks"],
-  ["rules", "Skills and events"],
 ];
 
 /** The panel during play. */
@@ -361,7 +286,7 @@ TT.panel = ({ state, tab, message, disabled, onclose, ontab, onedit }) => {
       const tables = { edit: onedit, disabled, latest };
       return [
         el("section", {}, el("h3", {}, "Attributes, from 1 to 10"), TT.attributesTable(state, tables)),
-        el("section", {}, el("h3", {}, "Feelings, from 0 to 10"), TT.feelingsTable(state, tables)),
+        el("section", {}, el("h3", {}, "How they feel about you, from 0 to 10"), TT.feelingsTable(state, tables)),
         el("p", { class: "tt-muted" }, "Changes you make here count from the next check."),
       ];
     },
@@ -374,10 +299,8 @@ TT.panel = ({ state, tab, message, disabled, onclose, ontab, onedit }) => {
                 changes.filter((change) => change.check === check.id),
               ),
             ),
-            ...changes.filter((change) => change.event).map((change) => el("p", {}, TT.changeText(change))),
           ])
         : el("p", { class: "tt-muted" }, "No checks yet."),
-    rules: () => TT.rulesTables(state.world),
   }[tab]();
   return el(
     "div",

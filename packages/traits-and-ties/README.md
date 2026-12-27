@@ -1,6 +1,6 @@
 # Traits and Ties
 
-An Experience for Game Mode. It replaces the written abilities on character sheets with numbers, tracks several feelings between people instead of one bond score, and decides skill checks from both. The AI invents the attributes, feelings, skills and events for each world.
+An Experience for Game Mode. It replaces the written abilities on character sheets with numbers for everyone's personality, and the single bond score with three things each character feels about you. Dice checks use one of each. The AI chooses them for your world, in everyday words such as Charm, Courage, Trust and Jealousy.
 
 ## Before you start
 
@@ -11,28 +11,27 @@ An Experience for Game Mode. It replaces the written abilities on character shee
 
 ## Install and open
 
-Install it from **Agents → Download Agents** and restart Marinara when asked. Then start a new game. On the first step of the setup, next to **Experiences**, choose **Show** and switch on **Traits and Ties**. Games you already have are not changed.
+Install it from **Agents → Download Agents** and restart Marinara when asked. Then start a new game. The **New Game** window opens. In the middle of its first page, under **Game Mode**, is a box called **Experiences**: click **Show** on its right, then turn on the **Traits and Ties** switch. Games you already have are not changed.
 
 ## Try it
 
-1. Create the game as usual. When the world is ready, a screen shows the attributes, feelings, skills and events the AI made for it.
+1. Create the game as usual. When the world is ready, a screen shows everyone's attributes and how each character feels about you.
 2. Change any number. **Regenerate** makes a new set; **Accept** saves this one and lets you start.
 3. Play. When you try something uncertain, such as flirting or climbing a wall, the Game Master asks for a check. This costs one more AI request, only on turns that need a check.
-4. The result appears above the story, for example **Flirtation on Mira: 15 vs 11, success**. Open it for the whole calculation.
-5. **Characters** opens everyone's attributes and feelings, the last change to each, all earlier checks, and the skills and events. You can change numbers here too; they count from the next check.
+4. The result appears above the story, for example **Charm and Attraction with Mira: 10 vs 10, success**. Open it for the whole calculation.
+5. **Characters** opens everyone's numbers and all earlier checks. You can change numbers here too; they count from the next check.
 
 ## How a check is decided
 
-The Game Master picks the skill and the person. The game does the rest, without the AI:
+The Game Master picks the attribute and the relationship that matter most. The game does the rest, without the AI:
 
-- **When someone resists:** difficulty is 10, plus their resisting attribute minus 5, minus half the feeling that helps, plus half the feeling that gets in the way. Halves are rounded down, and the result is kept between 5 and 20.
-- **When nobody resists:** the Game Master says easy (8), normal (12) or hard (16).
-- **The roll:** a 20-sided die plus your attribute minus 5. Reaching the difficulty is a success.
-- **After it:** the skill's own rule may move one feeling by 1 or 2.
+- **Difficulty** is 12, minus half of how much that character feels it for you. For a bad feeling, such as Jealousy, half is added instead. Halves are rounded down. When it is not about anyone, the difficulty is 12.
+- **The roll** is a 20-sided die plus your attribute minus 5. Reaching the difficulty is a success.
+- **After it**, that relationship gets better by 1 on a success and worse by 1 on a failure.
 
-Example: Charm 6 against Insight 7, with Attraction 4 and Rivalry 2, is 10 + 2 − 2 + 1 = 11. A roll of 14 plus 1 makes 15: success, and Attraction goes from 4 to 5.
+Example: Charm 6, and Mira's Attraction to you is 4. The difficulty is 12 − 2 = 10. A roll of 9 plus 1 makes 10: success, and her Attraction goes from 4 to 5.
 
-Important events, such as a broken promise, also move a feeling without a check. The list is on the **Skills and events** tab.
+Relationships only change through checks, or when you change them yourself.
 
 Regenerating a reply takes back what the old version changed. Switching between versions of a reply uses the values that belong to the one on screen. Loading a checkpoint goes back to the values at the time it was saved. A new session starts from the last one's final values.
 
