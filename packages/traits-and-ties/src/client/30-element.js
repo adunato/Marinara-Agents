@@ -9,7 +9,7 @@ const gameFor = (chatId) => {
   return TT.games.get(chatId);
 };
 
-const draftKey = (chatId) => `traits-and-ties:draft:${chatId}`;
+const draftKey = (chatId) => `traits-and-ties:draft-2:${chatId}`;
 const readDraft = (chatId) => {
   try {
     const draft = JSON.parse(sessionStorage.getItem(draftKey(chatId)) ?? "null");
@@ -177,11 +177,10 @@ class TraitsAndTies extends HTMLElement {
     }
   }
 
-  #editDraft({ person, towards, name, value }) {
+  #editDraft({ person, feeling, name, value }) {
     const { draft } = this.#review;
     const found = draft.people.find((item) => item.name === person);
-    if (towards) found.feelings[towards] = { ...feelingsTowards(draft.world, found, towards), [name]: value };
-    else found.attributes[name] = value;
+    (feeling ? found.feelings : found.attributes)[name] = value;
     writeDraft(this.#chatId, draft);
   }
 
@@ -192,7 +191,7 @@ class TraitsAndTies extends HTMLElement {
     try {
       const meta = record((await TT.getChat(chatId)).metadata);
       const saved = {
-        version: 1,
+        version: 2,
         revision: Date.now(),
         chatId,
         session: sessionNumber(meta),

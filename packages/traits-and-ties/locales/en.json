@@ -6,12 +6,12 @@
   },
   "package": {
     "name": "Traits and Ties",
-    "description": "Game Mode with numbers for what people are good at and how they feel about each other, all invented for your world. Skill checks are worked out from them, and you can see the maths. Install it, restart Marinara Engine when prompted, then choose Traits and Ties as the Experience when creating a Game Mode chat."
+    "description": "Game Mode where people have numbers for their personality and for how they feel about you, chosen for your world. Dice checks use one of each, and you can see the maths. Install it, restart Marinara Engine when prompted, then choose Traits and Ties as the Experience when creating a Game Mode chat."
   },
   "agents": {
     "traits-and-ties": {
       "name": "Traits and Ties",
-      "description": "Game Mode with numbers for what people are good at and how they feel about each other, all invented for your world. Skill checks are worked out from them, and you can see the maths. Install it, restart Marinara Engine when prompted, then choose Traits and Ties as the Experience when creating a Game Mode chat."
+      "description": "Game Mode where people have numbers for their personality and for how they feel about you, chosen for your world. Dice checks use one of each, and you can see the maths. Install it, restart Marinara Engine when prompted, then choose Traits and Ties as the Experience when creating a Game Mode chat."
     }
   }
 }

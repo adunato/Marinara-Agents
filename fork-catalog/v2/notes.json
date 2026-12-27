@@ -1286,6 +1286,12 @@
     "traits-and-ties": {
       "versions": [
         {
+          "version": "0.2.0",
+          "date": "2026-12-27",
+          "notes": "- Much simpler. A check uses one attribute and one relationship, and the lists of skills and events are gone.\n- Relationships are only between you and each character.\n- Attributes and relationships are single everyday words, such as Charm or Trust.\n- A game made with 0.1.0 keeps its attributes and what people feel about you.",
+          "highlight": true
+        },
+        {
           "version": "0.1.0",
           "date": "2026-12-27",
           "notes": "- First version. Game Mode with numeric attributes, several relationship values per person, and skill checks whose difficulty is calculated from them. The AI invents all of them for each world, and you can change them before you start and during play.",

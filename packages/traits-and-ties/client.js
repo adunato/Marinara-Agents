@@ -1,13 +1,12 @@
-// Traits and Ties 0.1.0. Built from packages/traits-and-ties/src by scripts/build-traits-and-ties-package.mjs; edit src/ and rebuild.
+// Traits and Ties 0.2.0. Built from packages/traits-and-ties/src by scripts/build-traits-and-ties-package.mjs; edit src/ and rebuild.
 (() => {
 "use strict";
 // The rules of Traits and Ties, shared by the check tool (server) and the screens (client), so both always show the
-// same numbers. Nothing here knows a world: attributes, skills, relationships and events come from the game's own
-// record, which the AI wrote for that world and the player accepted.
+// same numbers. Nothing here knows a world: attributes and relationships come from the game's own record, which
+// the AI wrote for that world and the player accepted.
 
 const PACKAGE_ID = "traits-and-ties";
 const STATE_KEY = "traitsAndTies";
-const EVENT_VERB = "bond_event";
 const TOOL_NAME = "traits_and_ties_check";
 
 const ATTRIBUTE_MIN = 1;
@@ -15,13 +14,10 @@ const ATTRIBUTE_MAX = 10;
 const ATTRIBUTE_AVERAGE = 5;
 const FEELING_MIN = 0;
 const FEELING_MAX = 10;
-const BASE_DIFFICULTY = 10;
-const DIFFICULTY_MIN = 5;
-const DIFFICULTY_MAX = 20;
-const UNOPPOSED = Object.freeze({ easy: 8, normal: 12, hard: 16 });
+const BASE_DIFFICULTY = 12;
 
-const LIMITS = { attributes: [3, 8], skills: [4, 16], relationships: [2, 6], events: [2, 14] };
-const MAX_NAME = 40;
+const LIMITS = { attributes: [4, 6], relationships: [3, 3] };
+const MAX_NAME = 14;
 const MAX_TEXT = 160;
 // A session starts from the one before it; a longer chain than this is a loop in the data.
 const MAX_SESSIONS_BACK = 50;
@@ -50,28 +46,25 @@ function record(value) {
 
 // ── What the AI wrote for a world ──────────────────────────────────────────
 
-/** Feelings a character has: everyone's towards the player, and party members' towards each other. */
-function feelingTargets(person, people) {
-  return people.filter((other) => other !== person && !person.player);
-}
-
 /**
- * Checks the world the AI wrote. `people` are the real characters, the player first. Problems in the rules
- * themselves are returned, so the request can be made again; a value left out for one character is filled in.
+ * Checks the world the AI wrote. `people` are the real characters, the player first. Problems are returned, so the
+ * request can be made again; a value left out for one character is filled in.
  */
 function readWorld(raw, people) {
   const problems = [];
   const source = isRecord(raw) ? raw : {};
+  const seen = new Set();
   const readList = (key, read) => {
-    const seen = new Set();
     const list = [];
     for (const item of Array.isArray(source[key]) ? source[key] : []) {
-      const name = text(item?.name, MAX_NAME);
+      const name = text(item?.name, MAX_TEXT);
       if (!name || seen.has(nameKey(name))) continue;
-      const value = read(item, name);
-      if (!value) continue;
+      if (!/^\p{L}+$/u.test(name) || name.length > MAX_NAME) {
+        problems.push(`"${name}" in "${key}" is not one ordinary word.`);
+        continue;
+      }
       seen.add(nameKey(name));
-      list.push(value);
+      list.push(read(item, name));
     }
     const [min, max] = LIMITS[key];
     if (list.length < min) problems.push(`"${key}" needs at least ${min} valid entries; it has ${list.length}.`);
@@ -82,102 +75,81 @@ function readWorld(raw, people) {
   const relationships = readList("relationships", (item, name) => ({
     name,
     description: text(item.description, MAX_TEXT),
+    bad: item.bad === true,
     neutral: whole(item.neutral, FEELING_MIN, FEELING_MAX, 0),
   }));
 
-  const relationshipName = (value, where) => {
-    if (value === null || value === undefined || value === "") return null;
-    const found = findByName(relationships, value);
-    if (!found) problems.push(`${where} names the relationship "${text(value, MAX_NAME)}", which is not in the list.`);
-    return found?.name ?? null;
-  };
-  const effect = (value, where) => {
-    if (!isRecord(value)) return null;
-    const relationship = relationshipName(value.relationship, where);
-    const change = whole(value.change, -2, 2, 0);
-    return relationship && change ? { relationship, change } : null;
-  };
-
-  const skills = readList("skills", (item, name) => {
-    const attribute = findByName(attributes, item.attribute);
-    if (!attribute) {
-      problems.push(`The skill "${name}" uses the attribute "${text(item.attribute, MAX_NAME)}", which is not listed.`);
-      return null;
-    }
-    const opposed = item.opposedBy ? findByName(attributes, item.opposedBy) : null;
-    if (opposed === undefined) problems.push(`The skill "${name}" is opposed by an attribute that is not listed.`);
-    return {
-      name,
-      description: text(item.description, MAX_TEXT),
-      attribute: attribute.name,
-      opposedBy: opposed?.name ?? null,
-      helps: relationshipName(item.helps, `The skill "${name}"`),
-      hinders: relationshipName(item.hinders, `The skill "${name}"`),
-      success: effect(item.success, `The skill "${name}"`),
-      failure: effect(item.failure, `The skill "${name}"`),
-    };
-  });
-  const events = readList("events", (item, name) => {
-    const changed = effect(item, `The event "${name}"`);
-    return changed ? { name, description: text(item.description, MAX_TEXT), ...changed } : null;
-  });
-
   const given = Array.isArray(source.people) ? source.people : [];
-  const world = { attributes, skills, relationships, events };
+  const world = { attributes, relationships };
+  const read = (values, name, min, max, fallback) => {
+    const key = Object.keys(record(values)).find((entry) => nameKey(entry) === nameKey(name));
+    return whole(record(values)[key], min, max, fallback);
+  };
   const cast = people.map(({ name, player }) => {
     const wrote = given.find((item) => nameKey(item?.name) === nameKey(name));
     if (!wrote) problems.push(`"people" has no entry for "${name}".`);
-    return { ...newPerson(world, name), player: player === true, wrote };
+    return {
+      name: text(name, 80),
+      player: player === true,
+      attributes: Object.fromEntries(
+        attributes.map((item) => [
+          item.name,
+          read(wrote?.attributes, item.name, ATTRIBUTE_MIN, ATTRIBUTE_MAX, ATTRIBUTE_AVERAGE),
+        ]),
+      ),
+      feelings: player
+        ? {}
+        : Object.fromEntries(
+            relationships.map((item) => [
+              item.name,
+              read(wrote?.feelings, item.name, FEELING_MIN, FEELING_MAX, item.neutral),
+            ]),
+          ),
+    };
   });
-  for (const person of cast) {
-    const values = record(person.wrote?.attributes);
-    for (const { name } of attributes) {
-      const key = Object.keys(values).find((entry) => nameKey(entry) === nameKey(name));
-      person.attributes[name] = whole(values[key], ATTRIBUTE_MIN, ATTRIBUTE_MAX, ATTRIBUTE_AVERAGE);
-    }
-    const feelings = Array.isArray(person.wrote?.feelings) ? person.wrote.feelings : [];
-    for (const other of feelingTargets(person, cast)) {
-      const towards = record(feelings.find((item) => nameKey(item?.towards) === nameKey(other.name))?.values);
-      person.feelings[other.name] = Object.fromEntries(
-        relationships.map(({ name, neutral }) => {
-          const key = Object.keys(towards).find((entry) => nameKey(entry) === nameKey(name));
-          return [name, whole(towards[key], FEELING_MIN, FEELING_MAX, neutral)];
-        }),
-      );
-    }
-  }
-  return {
-    problems: [...new Set(problems)],
-    world,
-    people: cast.map(({ wrote: _wrote, ...person }) => person),
-  };
+  return { problems: [...new Set(problems)], world, people: cast };
 }
 
-/** Someone the game had no values for: average attributes, neutral feelings. */
+/** Someone the game had no values for: average attributes, and what people feel for a stranger. */
 function newPerson(world, name) {
   return {
     name: text(name, 80),
     player: false,
     attributes: Object.fromEntries(world.attributes.map((attribute) => [attribute.name, ATTRIBUTE_AVERAGE])),
-    feelings: {},
+    feelings: Object.fromEntries(world.relationships.map(({ name: feeling, neutral }) => [feeling, neutral])),
   };
-}
-
-function feelingsTowards(world, person, towards) {
-  const key = Object.keys(person.feelings).find((name) => nameKey(name) === nameKey(towards));
-  const values = key ? person.feelings[key] : {};
-  return Object.fromEntries(world.relationships.map(({ name, neutral }) => [name, values[name] ?? neutral]));
 }
 
 // ── The game's record ──────────────────────────────────────────────────────
 
+/** A record from 0.1.0, which also had skills, events and feelings between characters: only what is still used. */
+function upgrade(saved) {
+  const player = saved.people.find((person) => person.player)?.name ?? "";
+  const { attributes, relationships } = saved.world;
+  const mine = (feelings) =>
+    record(Object.entries(record(feelings)).find(([towards]) => nameKey(towards) === nameKey(player))?.[1]);
+  return {
+    ...saved,
+    version: 2,
+    world: { attributes, relationships: relationships.map((item) => ({ ...item, bad: false })) },
+    people: saved.people.map((person) => ({
+      ...person,
+      feelings: person.player
+        ? {}
+        : Object.fromEntries(relationships.map(({ name, neutral }) => [name, mine(person.feelings)[name] ?? neutral])),
+    })),
+    edits: (saved.edits ?? [])
+      .filter((edit) => !edit.towards || nameKey(edit.towards) === nameKey(player))
+      .map(({ towards, ...edit }) => ({ ...edit, feeling: Boolean(towards) })),
+  };
+}
+
 /** The record saved in the chat's metadata, or null while the game has no accepted values. */
 function readSaved(metadata) {
   const saved = record(metadata)[STATE_KEY];
-  if (!isRecord(saved) || saved.version !== 1 || !isRecord(saved.world) || !Array.isArray(saved.people)) return null;
-  const lists = ["attributes", "skills", "relationships", "events"];
-  if (!lists.every((key) => Array.isArray(saved.world[key]))) return null;
-  return { ...saved, edits: Array.isArray(saved.edits) ? saved.edits : [] };
+  if (!isRecord(saved) || ![1, 2].includes(saved.version) || !isRecord(saved.world)) return null;
+  if (![saved.people, saved.world.attributes, saved.world.relationships].every(Array.isArray)) return null;
+  return saved.version === 1 ? upgrade(saved) : { ...saved, edits: Array.isArray(saved.edits) ? saved.edits : [] };
 }
 
 const sessionNumber = (metadata) => {
@@ -191,36 +163,30 @@ function copyPeople(people) {
   return people.map((person) => ({
     ...person,
     attributes: { ...person.attributes },
-    feelings: Object.fromEntries(Object.entries(person.feelings ?? {}).map(([name, values]) => [name, { ...values }])),
+    feelings: { ...person.feelings },
   }));
 }
 
-/** Changes one feeling in place and says what it was and became, or null when nothing moved. */
+/** Changes how someone feels about the player and says what it was and became, or null when nothing moved. */
 function changeFeeling(state, { person, towards, relationship, change }) {
   const rule = findByName(state.world.relationships, relationship);
-  if (!rule || nameKey(person) === nameKey(towards)) return null;
+  // A check saved by 0.1.0 may be about two other characters.
+  if (!rule || (towards && !resolvePerson(state.people, towards)?.player)) return null;
   let holder = findByName(state.people, person);
   if (holder?.player) return null;
   if (!holder) state.people.push((holder = newPerson(state.world, person)));
-  const key = Object.keys(holder.feelings).find((name) => nameKey(name) === nameKey(towards)) ?? text(towards, 80);
-  const values = feelingsTowards(state.world, holder, key);
-  const before = values[rule.name];
+  const before = holder.feelings[rule.name] ?? rule.neutral;
   const after = clamp(before + change, FEELING_MIN, FEELING_MAX);
-  holder.feelings[key] = { ...values, [rule.name]: after };
-  return { person: holder.name, towards: key, relationship: rule.name, before, after };
+  holder.feelings[rule.name] = after;
+  return { person: holder.name, relationship: rule.name, before, after };
 }
 
 function applyEdit(state, edit) {
   let person = findByName(state.people, edit.person);
   if (!person) state.people.push((person = newPerson(state.world, edit.person)));
-  if (edit.towards) {
+  if (edit.feeling) {
     const rule = findByName(state.world.relationships, edit.name);
-    if (!rule || person.player) return;
-    const key = Object.keys(person.feelings).find((name) => nameKey(name) === nameKey(edit.towards)) ?? edit.towards;
-    person.feelings[key] = {
-      ...feelingsTowards(state.world, person, key),
-      [rule.name]: whole(edit.value, FEELING_MIN, FEELING_MAX, rule.neutral),
-    };
+    if (rule && !person.player) person.feelings[rule.name] = whole(edit.value, FEELING_MIN, FEELING_MAX, rule.neutral);
   } else {
     const rule = findByName(state.world.attributes, edit.name);
     if (rule) person.attributes[rule.name] = whole(edit.value, ATTRIBUTE_MIN, ATTRIBUTE_MAX, ATTRIBUTE_AVERAGE);
@@ -239,11 +205,6 @@ function readChecks(message) {
   });
 }
 
-function readEvent(message) {
-  const args = record(record(message.extra)[`gmVerb:${EVENT_VERB}`]).args;
-  return isRecord(args) ? { person: args.who, towards: args.towards, event: args.event } : null;
-}
-
 function applyChecks(state, checks) {
   const changes = [];
   for (const check of checks) {
@@ -254,19 +215,6 @@ function applyChecks(state, checks) {
   return changes;
 }
 
-function applyEvent(state, event) {
-  const rule = event && findByName(state.world.events, event.event);
-  if (!rule) return [];
-  const player = state.people.find((person) => person.player)?.name ?? "";
-  const person = resolvePerson(state.people, event.person)?.name ?? text(event.person, 80);
-  const towards = event.towards
-    ? (resolvePerson(state.people, event.towards)?.name ?? text(event.towards, 80))
-    : player;
-  if (!person || !towards) return [];
-  const moved = changeFeeling(state, { person, towards, relationship: rule.relationship, change: rule.change });
-  return moved ? [{ ...moved, event: rule.name }] : [];
-}
-
 /** Where an edit made now belongs: which reply it was made on, and what that reply had changed by then. */
 function placeEdit(messages, change, now = new Date().toISOString()) {
   const last = messages.at(-1);
@@ -275,47 +223,30 @@ function placeEdit(messages, change, now = new Date().toISOString()) {
     ...change,
     made: now,
     at: last.createdAt,
-    swipe: Number(last.activeSwipeIndex) || 0,
     after: readChecks(last).at(-1)?.id ?? null,
-    event: readEvent(last) !== null,
   };
 }
 
-/** One reply's checks and event in order, with the player's edits on it where they were made. */
+/** One reply's checks in order, with the player's edits on it where they were made. */
 function applyReply(state, message, edits) {
   const checks = readChecks(message);
-  const swipe = Number(message.activeSwipeIndex) || 0;
-  // An edit belongs to the version of the reply that was on screen. The last check seen then names that version even
-  // when an earlier one was deleted and the versions are numbered anew. On another version the edit came first.
-  const position = (edit) =>
-    edit.after ? checks.findIndex((check) => check.id === edit.after) + 1 : edit.swipe === swipe ? 0 : -1;
-  const sawEvent = (edit) => edit.event === true && (edit.after ? position(edit) > 0 : position(edit) === 0);
-  const changes = [];
-  const event = readEvent(message);
-  let eventDone = false;
-  const doEvent = () => {
-    if (!eventDone) changes.push(...applyEvent(state, event));
-    eventDone = true;
-  };
+  // An edit comes after the last check seen when it was made. When that check belongs to another version of the
+  // reply, or there was none, the edit came first.
+  const position = (edit) => (edit.after ? checks.findIndex((check) => check.id === edit.after) + 1 : 0);
   const editsAt = (index) => {
-    for (const edit of edits) {
-      if (Math.max(0, position(edit)) !== index) continue;
-      if (sawEvent(edit)) doEvent();
-      applyEdit(state, edit);
-    }
+    for (const edit of edits) if (position(edit) === index) applyEdit(state, edit);
   };
+  const changes = [];
   editsAt(0);
   checks.forEach((check, index) => {
     changes.push(...applyChecks(state, [check]));
     editsAt(index + 1);
   });
-  doEvent();
   return { checks, changes };
 }
 
 /**
- * The values as the story on screen left them: where the session started, then every reply's checks and event in
- * order, with the player's edits where they were made. Nothing current is stored, so a reply that is written again,
+ * The values as the story on screen left them: where the session started, then every reply's checks in order, with the player's edits where they were made. Nothing current is stored, so a reply that is written again,
  * switched or deleted takes its changes with it. The player's own edits stay when their reply is deleted. A restored
  * checkpoint goes back to the values at the time it was saved.
  *
@@ -385,52 +316,45 @@ function resolvePerson(people, name) {
 }
 
 /** The difficulty and bonus of one attempt, with every part named. No dice yet. */
-function measure(state, { actor, skill, target, difficulty }) {
-  const attribute = actor.attributes[skill.attribute] ?? ATTRIBUTE_AVERAGE;
-  const bonus = { attribute: skill.attribute, value: attribute, amount: attribute - ATTRIBUTE_AVERAGE };
-  if (!target) {
-    const level = Object.hasOwn(UNOPPOSED, difficulty) ? difficulty : "normal";
-    return { bonus, level, parts: [{ kind: "level", level, amount: UNOPPOSED[level] }], difficulty: UNOPPOSED[level] };
-  }
+function measure(state, { actor, attribute, target, relationship }) {
+  const value = actor.attributes[attribute.name] ?? ATTRIBUTE_AVERAGE;
   const parts = [{ kind: "base", amount: BASE_DIFFICULTY }];
-  if (skill.opposedBy) {
-    const value = target.attributes[skill.opposedBy] ?? ATTRIBUTE_AVERAGE;
-    parts.push({ kind: "attribute", name: skill.opposedBy, value, amount: value - ATTRIBUTE_AVERAGE });
+  if (relationship) {
+    const feeling = target.feelings[relationship.name] ?? relationship.neutral;
+    const half = Math.floor(feeling / 2);
+    parts.push({
+      kind: "relationship",
+      name: relationship.name,
+      value: feeling,
+      amount: relationship.bad ? half : -half || 0,
+    });
   }
-  // The player's own feelings are the player's to decide, so they are not tracked and move nothing.
-  if (!target.player) {
-    const feelings = feelingsTowards(state.world, target, actor.name);
-    for (const [kind, name, sign] of [
-      ["helps", skill.helps, -1],
-      ["hinders", skill.hinders, 1],
-    ]) {
-      if (name) parts.push({ kind, name, value: feelings[name], amount: sign * Math.floor(feelings[name] / 2) || 0 });
-    }
-  }
-  const total = parts.reduce((sum, part) => sum + part.amount, 0);
-  return { bonus, level: null, parts, difficulty: clamp(total, DIFFICULTY_MIN, DIFFICULTY_MAX) };
+  return {
+    bonus: { attribute: attribute.name, value, amount: value - ATTRIBUTE_AVERAGE },
+    parts,
+    difficulty: parts.reduce((sum, part) => sum + part.amount, 0),
+  };
 }
 
 /** Decides one check. `roll` is the die's face, thrown by the caller. */
-function decide(state, { id, actor, skill, target, difficulty, roll }) {
-  const measured = measure(state, { actor, skill, target, difficulty });
+function decide(state, { id, actor, attribute, target, relationship, roll }) {
+  const measured = measure(state, { actor, attribute, target, relationship });
   const total = roll + measured.bonus.amount;
   const success = total >= measured.difficulty;
-  const rule = success ? skill.success : skill.failure;
-  const effect =
-    rule && target && !target.player
-      ? { person: target.name, towards: actor.name, relationship: rule.relationship, change: rule.change }
-      : null;
   return {
     id,
-    skill: skill.name,
+    attribute: attribute.name,
+    relationship: relationship?.name ?? null,
     actor: actor.name,
     target: target?.name ?? null,
     ...measured,
     roll,
     total,
     success,
-    effect,
+    // Success brings the two closer, failure pushes them apart; for a bad feeling that is the other way round.
+    effect: relationship
+      ? { person: target.name, relationship: relationship.name, change: success !== relationship.bad ? 1 : -1 }
+      : null,
   };
 }
 
@@ -565,25 +489,22 @@ TT.addStyle = () => {
 // Creating a game's values: one AI request after the world exists, checked by the rules module.
 const REQUEST_TEXT_MAX = 7_800;
 
-TT.instructions = `You design the character values for a role-playing game. You get a finished world and its characters. Invent attributes, skills, relationship values and events that fit THIS world and these people, not a generic fantasy set: a school romance, a heist and a horror story need different ones.
+TT.instructions = `You give numbers to the people in a role-playing game. You get a finished world and its characters. Choose the personality traits and the feelings that matter most in THIS world, then give every person their numbers.
 
 Reply with one JSON object and nothing else:
 {
   "attributes": [{ "name": "", "description": "" }],
-  "relationships": [{ "name": "", "description": "", "neutral": 0 }],
-  "skills": [{ "name": "", "description": "", "attribute": "", "opposedBy": "", "helps": "", "hinders": "", "success": { "relationship": "", "change": 1 }, "failure": { "relationship": "", "change": -1 } }],
-  "events": [{ "name": "", "description": "", "relationship": "", "change": 1 }],
-  "people": [{ "name": "", "attributes": { "<attribute>": 5 }, "feelings": [{ "towards": "", "values": { "<relationship>": 0 } }] }]
+  "relationships": [{ "name": "", "description": "", "bad": false, "neutral": 0 }],
+  "people": [{ "name": "", "attributes": { "<attribute>": 5 }, "feelings": { "<relationship>": 0 } }]
 }
 
 Rules:
-- attributes: 4 to 6. Numbers from 1 to 10, where 5 is an average person in this world. Include what matters socially as well as physically or mentally.
-- relationships: 3 to 5 kinds of feeling one person has for another, each from 0 to 10, such as a warm one, a tense one and one special to this story. neutral is the value for someone they have just met.
-- skills: 8 to 14 things people in this story will attempt. attribute is the one the attempt uses. opposedBy is the attribute of the other person that resists it, or null when nobody resists. helps is the relationship that makes it easier when high, hinders the one that makes it harder when high; use null when none fits. success and failure say how the other person's feelings change after the attempt, by 1 or 2 up or down, or null for no change. Cover social, practical and risky attempts.
-- events: 6 to 10 important things that can happen between people without a check, such as a promise broken or a life saved, each changing one relationship by 1 or 2 up or down.
-- people: every character listed, with exactly the same names, and all attributes. Base the numbers on who they are: give clear strengths and weaknesses, not all 5s. feelings: for each character except the player, one entry towards the player and one towards each other character except the player, from what the story says about them now.
-- Names are 1 to 3 words. Descriptions are one short sentence. In skills and events, use attribute and relationship names exactly as you listed them.
-- Write names and descriptions in the language of the world description.`;
+- Every attribute and relationship name is ONE ordinary English word that people use every day to describe someone they know. No fancy, abstract, literary or game-like words. If a ten-year-old would not use the word, choose another.
+- attributes: 5 or 6 personality traits. Each fits the sentence "She has a lot of ...", like Charm, Courage, Kindness, Patience, Honesty, Humour, Confidence or Intelligence. Never words like Presence, Composure, Practicality, Drive, Allure, Resolve or Acumen.
+- relationships: exactly 3 feelings a character can have for the player. Each fits the sentence "How much ... does she feel for him?", like Trust, Love, Friendship, Respect, Attraction, Jealousy, Fear or Anger. bad is true when more of it makes a character less willing, such as Jealousy or Anger; at most one is bad. neutral is the value for someone who has just met the player.
+- people: every character listed, with exactly the same names. Attributes go from 1 to 10, where 5 is an ordinary person. Base them on who they are, and make people clearly different: everyone has at least one number of 3 or lower and one of 8 or higher.
+- feelings: how that character feels about the player at the start of this story, from 0 to 10. Leave it out for the player.
+- Descriptions are one short, plain sentence.`;
 
 const cardData = (row) => {
   const data = typeof row?.data === "string" ? JSON.parse(row.data) : row?.data;
@@ -737,10 +658,13 @@ TT.findObstacle = async (chat, meta) => {
 
 const PART_LABELS = {
   base: () => "Starting difficulty",
-  level: (part) => `Nobody resists: ${part.level}`,
-  attribute: (part, check) => `${check.target}: ${part.name} ${part.value}`,
-  helps: (part) => `${part.name} ${part.value} helps`,
-  hinders: (part) => `${part.name} ${part.value} gets in the way`,
+  relationship: (part, check) => `${check.target}'s ${part.name} ${part.value}`,
+};
+
+/** "Charm and Trust with Mira": what a check used. A check from 0.1.0 names its skill. */
+TT.checkName = (check) => {
+  const used = [check.attribute ?? check.skill, check.relationship].filter(Boolean).join(" and ");
+  return check.target ? `${used} with ${check.target}` : used;
 };
 
 /** One check: a line, and its whole calculation when opened. */
@@ -748,7 +672,6 @@ TT.checkCard = (check, changes = [], { open = false, ontoggle } = {}) => {
   const { el, signed } = TT;
   const outcome = check.success ? "success" : "failure";
   const who = check.byPlayer === false ? `${check.actor}: ` : "";
-  const sum = check.parts.reduce((total, part) => total + part.amount, 0);
   const row = (label, value, className) => [
     el("dt", { class: className }, label),
     el("dd", { class: className }, value),
@@ -762,7 +685,7 @@ TT.checkCard = (check, changes = [], { open = false, ontoggle } = {}) => {
       el(
         "span",
         {},
-        `${who}${check.skill}${check.target ? ` on ${check.target}` : ""}: ${check.total} vs ${check.difficulty}, `,
+        `${who}${TT.checkName(check)}: ${check.total} vs ${check.difficulty}, `,
         el("strong", { class: check.success ? "tt-good" : "tt-bad" }, outcome),
       ),
     ),
@@ -775,11 +698,9 @@ TT.checkCard = (check, changes = [], { open = false, ontoggle } = {}) => {
         check.parts.map((part) =>
           row(
             PART_LABELS[part.kind]?.(part, check) ?? part.kind,
-            part.kind === "base" || part.kind === "level" ? part.amount : signed(part.amount),
+            part.kind === "base" ? part.amount : signed(part.amount),
           ),
         ),
-        sum !== check.difficulty &&
-          row(`Kept between ${DIFFICULTY_MIN} and ${DIFFICULTY_MAX}`, `${sum} → ${check.difficulty}`),
         row("Difficulty", check.difficulty, "tt-total"),
         row("Die roll (1 to 20)", check.roll),
         row(`${check.actor}: ${check.bonus.attribute} ${check.bonus.value}`, signed(check.bonus.amount)),
@@ -788,15 +709,14 @@ TT.checkCard = (check, changes = [], { open = false, ontoggle } = {}) => {
       changes.map((change) => el("p", {}, TT.changeText(change))),
       check.effect &&
         changes.length === 0 &&
-        el("p", { class: "tt-muted" }, "No feelings changed: the value was already at its limit."),
+        el("p", { class: "tt-muted" }, "The relationship did not change: the number was already at its limit."),
     ),
   );
   if (ontoggle) card.addEventListener("toggle", () => ontoggle(card.open));
   return card;
 };
 
-TT.changeText = (change) =>
-  `${change.event ? `${change.event}: ` : ""}${change.person}'s ${change.relationship} towards ${change.towards} ${change.before} → ${change.after}`;
+TT.changeText = (change) => `${change.person}'s ${change.relationship} ${change.before} → ${change.after}`;
 
 const valueInput = (label, value, min, max, disabled, onvalue) => {
   let shown = value;
@@ -846,7 +766,7 @@ const table = (headings, rows) =>
     ),
   );
 
-/** `edit({ person, towards, name, value })` is called for every value the player changes. */
+/** `edit({ person, feeling, name, value })` is called for every value the player changes. */
 TT.attributesTable = (state, { edit, disabled }) =>
   table(
     ["", ...state.world.attributes.map((attribute) => TT.el("span", { title: attribute.description }, attribute.name))],
@@ -874,112 +794,40 @@ TT.attributesTable = (state, { edit, disabled }) =>
   );
 
 TT.feelingsTable = (state, { edit, disabled, latest = [] }) => {
-  const player = state.people.find((person) => person.player);
-  const rows = state.people
-    .filter((person) => !person.player)
-    .flatMap((person) => {
-      const known = Object.keys(person.feelings);
-      const towards =
-        player && !known.some((name) => nameKey(name) === nameKey(player.name)) ? [player.name, ...known] : known;
-      return towards.map((name) => ({ person, towards: name, values: feelingsTowards(state.world, person, name) }));
-    });
-  if (rows.length === 0)
-    return TT.el("p", { class: "tt-muted" }, "Nobody has feelings to show yet. People appear here when you meet them.");
-  return table(
-    ["", ...state.world.relationships.map((item) => TT.el("span", { title: item.description }, item.name))],
-    rows.map(({ person, towards, values }) =>
-      TT.el(
-        "tr",
-        {},
+  const others = state.people.filter((person) => !person.player);
+  if (others.length === 0)
+    return TT.el("p", { class: "tt-muted" }, "Nobody yet. People appear here when you meet them.");
+  const bad = state.world.relationships.filter((item) => item.bad).map((item) => item.name);
+  return [
+    table(
+      ["", ...state.world.relationships.map((item) => TT.el("span", { title: item.description }, item.name))],
+      others.map((person) =>
         TT.el(
-          "th",
-          { scope: "row" },
-          person.name,
-          TT.el(
-            "span",
-            { class: "tt-muted" },
-            ` towards ${player && nameKey(towards) === nameKey(player.name) ? "you" : towards}`,
-          ),
+          "tr",
+          {},
+          TT.el("th", { scope: "row" }, person.name),
+          state.world.relationships.map(({ name, neutral }) => {
+            const moved = latest.find((change) => change.person === person.name && change.relationship === name);
+            return TT.el(
+              "td",
+              { class: "tt-num" },
+              valueInput(
+                `${person.name} feels: ${name}`,
+                person.feelings[name] ?? neutral,
+                FEELING_MIN,
+                FEELING_MAX,
+                disabled,
+                (value) => edit({ person: person.name, feeling: true, name, value }),
+              ),
+              moved && TT.el("div", { class: "tt-changed" }, `was ${moved.before}`),
+            );
+          }),
         ),
-        state.world.relationships.map(({ name }) => {
-          const moved = latest.filter(
-            (change) =>
-              change.person === person.name &&
-              nameKey(change.towards) === nameKey(towards) &&
-              change.relationship === name,
-          );
-          return TT.el(
-            "td",
-            { class: "tt-num" },
-            valueInput(
-              `${person.name} towards ${towards}: ${name}`,
-              values[name],
-              FEELING_MIN,
-              FEELING_MAX,
-              disabled,
-              (value) => edit({ person: person.name, towards, name, value }),
-            ),
-            moved.length > 0 && TT.el("div", { class: "tt-changed" }, `was ${moved[0].before}`),
-          );
-        }),
       ),
     ),
-  );
+    bad.length > 0 && TT.el("p", { class: "tt-muted" }, `A high ${bad.join(" or ")} makes things harder for you.`),
+  ];
 };
-
-const effectText = (effect) => (effect ? `${effect.relationship} ${TT.signed(effect.change)}` : "no change");
-
-TT.rulesTables = (world) => [
-  TT.el(
-    "section",
-    {},
-    TT.el("h3", {}, "Skills"),
-    table(
-      ["Skill", "Uses", "Resisted by", "Easier with", "Harder with", "Success", "Failure"],
-      world.skills.map((skill) =>
-        TT.el(
-          "tr",
-          {},
-          TT.el(
-            "th",
-            { scope: "row" },
-            skill.name,
-            skill.description && TT.el("div", { class: "tt-muted" }, skill.description),
-          ),
-          [
-            skill.attribute,
-            skill.opposedBy ?? "nobody",
-            skill.helps ?? "nothing",
-            skill.hinders ?? "nothing",
-            effectText(skill.success),
-            effectText(skill.failure),
-          ].map((value) => TT.el("td", { class: "tt-num" }, value)),
-        ),
-      ),
-    ),
-  ),
-  TT.el(
-    "section",
-    {},
-    TT.el("h3", {}, "Events that change feelings without a check"),
-    table(
-      ["Event", "Change"],
-      world.events.map((event) =>
-        TT.el(
-          "tr",
-          {},
-          TT.el(
-            "th",
-            { scope: "row" },
-            event.name,
-            event.description && TT.el("div", { class: "tt-muted" }, event.description),
-          ),
-          TT.el("td", { class: "tt-num" }, effectText(event)),
-        ),
-      ),
-    ),
-  ),
-];
 
 /** The screen before Start Game. */
 TT.reviewScreen = ({
@@ -1064,8 +912,7 @@ TT.reviewScreen = ({
       ),
       el("section", {}, el("h3", {}, "Attributes, from 1 to 10"), TT.attributesTable(draft, tables)),
       draft.people.length > 1 &&
-        el("section", {}, el("h3", {}, "Feelings at the start, from 0 to 10"), TT.feelingsTable(draft, tables)),
-      TT.rulesTables(draft.world),
+        el("section", {}, el("h3", {}, "How they feel about you, from 0 to 10"), TT.feelingsTable(draft, tables)),
       el(
         "div",
         { class: "tt-actions" },
@@ -1084,7 +931,6 @@ TT.reviewScreen = ({
 const TABS = [
   ["people", "People"],
   ["checks", "Checks"],
-  ["rules", "Skills and events"],
 ];
 
 /** The panel during play. */
@@ -1096,7 +942,7 @@ TT.panel = ({ state, tab, message, disabled, onclose, ontab, onedit }) => {
       const tables = { edit: onedit, disabled, latest };
       return [
         el("section", {}, el("h3", {}, "Attributes, from 1 to 10"), TT.attributesTable(state, tables)),
-        el("section", {}, el("h3", {}, "Feelings, from 0 to 10"), TT.feelingsTable(state, tables)),
+        el("section", {}, el("h3", {}, "How they feel about you, from 0 to 10"), TT.feelingsTable(state, tables)),
         el("p", { class: "tt-muted" }, "Changes you make here count from the next check."),
       ];
     },
@@ -1109,10 +955,8 @@ TT.panel = ({ state, tab, message, disabled, onclose, ontab, onedit }) => {
                 changes.filter((change) => change.check === check.id),
               ),
             ),
-            ...changes.filter((change) => change.event).map((change) => el("p", {}, TT.changeText(change))),
           ])
         : el("p", { class: "tt-muted" }, "No checks yet."),
-    rules: () => TT.rulesTables(state.world),
   }[tab]();
   return el(
     "div",
@@ -1160,7 +1004,7 @@ const gameFor = (chatId) => {
   return TT.games.get(chatId);
 };
 
-const draftKey = (chatId) => `traits-and-ties:draft:${chatId}`;
+const draftKey = (chatId) => `traits-and-ties:draft-2:${chatId}`;
 const readDraft = (chatId) => {
   try {
     const draft = JSON.parse(sessionStorage.getItem(draftKey(chatId)) ?? "null");
@@ -1328,11 +1172,10 @@ class TraitsAndTies extends HTMLElement {
     }
   }
 
-  #editDraft({ person, towards, name, value }) {
+  #editDraft({ person, feeling, name, value }) {
     const { draft } = this.#review;
     const found = draft.people.find((item) => item.name === person);
-    if (towards) found.feelings[towards] = { ...feelingsTowards(draft.world, found, towards), [name]: value };
-    else found.attributes[name] = value;
+    (feeling ? found.feelings : found.attributes)[name] = value;
     writeDraft(this.#chatId, draft);
   }
 
@@ -1343,7 +1186,7 @@ class TraitsAndTies extends HTMLElement {
     try {
       const meta = record((await TT.getChat(chatId)).metadata);
       const saved = {
-        version: 1,
+        version: 2,
         revision: Date.now(),
         chatId,
         session: sessionNumber(meta),
