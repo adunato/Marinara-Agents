@@ -77,6 +77,7 @@ Across its Engine compatibility lanes, the stable catalog currently contains **4
 | World Maps | [`hierarchical-maps`](packages/hierarchical-maps/manifest.json) | Adds world maps to Roleplay and Game, from whole regions down to single rooms, with art and travel between places. |
 | Combat | [`combat`](packages/combat/manifest.json) | Manages combat encounters, initiative, HP tracking, and turn-based actions. |
 | CYOA Choices | [`cyoa`](packages/cyoa/manifest.json) | Offers a few choices after each AI message, like a Choose Your Own Adventure book. Click one to send it as your reply. |
+| Traits and Ties | [`traits-and-ties`](packages/traits-and-ties/manifest.json) | An Experience for Game Mode where people have numeric attributes and several feelings towards each other, all invented for your world. Skill checks are worked out from them, with the whole calculation shown. Needs Capability API 1.838. See its [README](packages/traits-and-ties/README.md). |
 
 ### Pictures & sound
 

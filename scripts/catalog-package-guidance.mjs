@@ -171,6 +171,11 @@ export const OFFICIAL_PACKAGE_GUIDANCE = Object.freeze({
     modes: ["game"],
     activation: "Install it, then choose Pixelforge as the Experience when creating a Game Mode chat.",
   },
+  "traits-and-ties": {
+    modes: ["game"],
+    activation:
+      "Install it, restart Marinara Engine when prompted, then choose Traits and Ties as the Experience when creating a Game Mode chat.",
+  },
   // A ruleset is data, not an Agent: nothing is added under Chat Settings and
   // nothing runs. It becomes selectable in the Game Mode setup wizard instead.
   "ruleset-5e-2014": {

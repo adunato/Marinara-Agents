@@ -32,5 +32,6 @@ If `fork-catalog/` is not regenerated, Marinara keeps offering the previous buil
 
 | CR | Change |
 | --- | --- |
+| CR082 | Adds Traits and Ties, an Experience for Game Mode with invented attributes, several relationship values per person and calculated skill checks. Needs the fork Engine (Capability API 1.838). |
 | CR079 | Otome Hearth 0.49.6 paints character looks in a softly lit room and uses Marinara's AI background remover for their cut-outs; flat mattes remain for stickers, kittens and figurines. |
 | CR077 | A choice placed one past the last line of a scene is read as the last line (shared forge-kit; Otome Hearth 0.49.4, Gacha Forge 1.27.8). Adds this fork catalogue. |

@@ -310,6 +310,13 @@ const pixelforgeBoundary = await assertPackagePrivateImportBoundary({
   capabilityApi: { major: 1, minor: 18 },
 });
 
+const traitsAndTiesBoundary = await assertPackagePrivateImportBoundary({
+  sourceRoot: join(repoRoot, "packages/traits-and-ties/src"),
+  boundaryPath: join(repoRoot, "packages/traits-and-ties/engine-boundary.json"),
+  displayName: "Traits and Ties",
+  capabilityApi: { major: 1, minor: 838 },
+});
+
 const hierarchicalMapsClientSourceRoot = join(repoRoot, "packages/hierarchical-maps/src/engine/packages/client/src");
 const forbiddenHierarchicalMapsPinkText =
   /text-(?:pink|rose|fuchsia)-|text-\[var\(--(?:primary|muted-foreground)\)\](?:\/\d+)?|#(?:d4acfb|d4adfc|7a64a0)\b/iu;
@@ -530,6 +537,14 @@ for (const entry of catalog.packages) {
     }
     if (JSON.stringify(manifest.builtAgainst) !== JSON.stringify(pixelforgeBoundary.builtAgainst)) {
       throw new Error("Pixelforge build provenance does not match engine-boundary.json");
+    }
+  }
+  if (manifest.id === "traits-and-ties") {
+    if (JSON.stringify(manifest.capabilityApi) !== JSON.stringify(traitsAndTiesBoundary.capabilityApi)) {
+      throw new Error("Traits and Ties capability API does not match engine-boundary.json");
+    }
+    if (JSON.stringify(manifest.builtAgainst) !== JSON.stringify(traitsAndTiesBoundary.builtAgainst)) {
+      throw new Error("Traits and Ties build provenance does not match engine-boundary.json");
     }
   }
   if (manifest.id === "noodle") {
@@ -1074,8 +1089,8 @@ const agentOnly = publishedCatalog.packages.filter(
   (entry) => !isRulesetPackage(entry.manifest) && !entry.manifest.entrypoints.server,
 ).length;
 const features = publishedCatalog.packages.length - agentOnly - rulesets;
-if (publishedCatalog.packages.length !== 46 || agentOnly !== 26 || features !== 20 || rulesets !== 0) {
-  throw new Error(`Expected 26 agents, 20 features, and 0 rulesets, found ${agentOnly}, ${features}, and ${rulesets}`);
+if (publishedCatalog.packages.length !== 47 || agentOnly !== 26 || features !== 21 || rulesets !== 0) {
+  throw new Error(`Expected 26 agents, 21 features, and 0 rulesets, found ${agentOnly}, ${features}, and ${rulesets}`);
 }
 console.log(
   `Catalog valid: ${publishedCatalog.packages.length} packages (${agentOnly} agents, ${features} features, ${rulesets} rulesets).`,

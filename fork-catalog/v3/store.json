@@ -320,6 +320,13 @@
       "bannerPath": "../../store/banners/tic-tac-toe.webp",
       "bannerSmallPath": "../../store/banners/tic-tac-toe-1200.webp"
     },
+    "traits-and-ties": {
+      "section": "adventure",
+      "tagline": "Checks and feelings made for your world.",
+      "iconPath": "../../store/icons/traits-and-ties.webp",
+      "bannerPath": "../../store/banners/traits-and-ties.webp",
+      "bannerSmallPath": "../../store/banners/traits-and-ties-1200.webp"
+    },
     "uno": {
       "section": "games",
       "tagline": "Play UNO with your characters.",
