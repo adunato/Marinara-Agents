@@ -98,6 +98,33 @@ export default tseslint.config(
     },
   },
   {
+    // Joined with rules.mjs into one client.js by scripts/build-traits-and-ties-package.mjs.
+    files: ["packages/traits-and-ties/src/client/*.js"],
+    languageOptions: {
+      globals: {
+        TT: "readonly",
+        ATTRIBUTE_AVERAGE: "readonly",
+        ATTRIBUTE_MAX: "readonly",
+        ATTRIBUTE_MIN: "readonly",
+        DIFFICULTY_MAX: "readonly",
+        DIFFICULTY_MIN: "readonly",
+        FEELING_MAX: "readonly",
+        FEELING_MIN: "readonly",
+        STATE_KEY: "readonly",
+        feelingsTowards: "readonly",
+        loadSession: "readonly",
+        nameKey: "readonly",
+        newPerson: "readonly",
+        readSaved: "readonly",
+        readWorld: "readonly",
+        record: "readonly",
+        replay: "readonly",
+        resolvePerson: "readonly",
+        sessionNumber: "readonly",
+      },
+    },
+  },
+  {
     // Beholder's client modules are concatenated into one IIFE by
     // scripts/build-beholder-package.mjs, so they share a scope that per-file
     // linting cannot see. BH_STYLE_CSS, BH_FA_CSS, BH_LOCALES and BH_LOGO are

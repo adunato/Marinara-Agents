@@ -4855,6 +4855,100 @@
         "schemaVersion": 2,
         "capabilityApi": {
           "major": 1,
+          "minor": 838
+        },
+        "builtAgainst": {
+          "engineVersion": "2.5.3",
+          "engineCommit": "6dca30bf65f07572bc0fe01b1d35c5dee6f449fc"
+        },
+        "id": "traits-and-ties",
+        "name": "Traits and Ties",
+        "version": "0.1.0",
+        "description": "Game Mode with numbers for what people are good at and how they feel about each other, all invented for your world. Skill checks are worked out from them, and you can see the maths. Install it, restart Marinara Engine when prompted, then choose Traits and Ties as the Experience when creating a Game Mode chat.",
+        "engine": {
+          "min": "2.5.3",
+          "maxExclusive": "4.0.0"
+        },
+        "kind": [
+          "agent"
+        ],
+        "entrypoints": {
+          "agents": "agents.json",
+          "server": "server.mjs",
+          "client": "client.js"
+        },
+        "contributions": {
+          "slots": [
+            "game-surface"
+          ],
+          "gameSurface": {
+            "surfaceClass": "traits-and-ties-surface",
+            "prepareBeforeStart": true,
+            "setup": {},
+            "provides": {
+              "checks": {
+                "tool": "check"
+              },
+              "reputation": true
+            },
+            "keepOnScreen": [
+              "map",
+              "party",
+              "widgets",
+              "clocks"
+            ]
+          },
+          "assets": {
+            "paths": [
+              "gm-verbs.json"
+            ]
+          }
+        },
+        "files": [
+          {
+            "path": "agents.json",
+            "sha256": "4721ce2f11008f08faff9589a4eea68ec36a497a142ace4da7c118e408496daf",
+            "bytes": 726
+          },
+          {
+            "path": "server.mjs",
+            "sha256": "1a868f945a599adbe256b772db8048f8edcd49f1b959c37bba5c7fa3649a7c5d",
+            "bytes": 26840
+          },
+          {
+            "path": "client.js",
+            "sha256": "9a966a8eebb264aa2df9439caf80b44a1ed6a0f0ee62520a915f3c315bfff416",
+            "bytes": 60434
+          },
+          {
+            "path": "gm-verbs.json",
+            "sha256": "6e99cfa0ca972d3e5f8df4b40fdddfba62a80dcc73b4585635b5f67d48d270b2",
+            "bytes": 670
+          }
+        ],
+        "permissions": [
+          "chat-read",
+          "chat-write",
+          "prompt-context",
+          "tools",
+          "ui"
+        ],
+        "restartRequired": true
+      },
+      "category": "misc",
+      "iconUrl": "https://raw.githubusercontent.com/adunato/Marinara-Agents/main/artwork/agent-covers/traits-and-ties.png",
+      "artifact": {
+        "url": "https://raw.githubusercontent.com/adunato/Marinara-Agents/main/artifacts/traits-and-ties-0.1.0.zip",
+        "sha256": "5f2be6fcb6b797241ec0192d02998c0f88cb3945dcd394766ed7bfa6506ffc0b",
+        "bytes": 91211
+      },
+      "documentationUrl": "https://github.com/adunato/Marinara-Agents/blob/main/packages/traits-and-ties/README.md"
+    },
+    {
+      "manifest": {
+        "schemaVersion": 2,
+        "capabilityApi": {
+          "major": 1,
           "minor": 341
         },
         "builtAgainst": {
